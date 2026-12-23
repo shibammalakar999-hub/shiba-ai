@@ -59,65 +59,63 @@
 <div class="tag tagR t4">CLASSROOM</div>
 <div class="holoName"><span>S</span><span>H</span><span>I</span><span>B</span><span>A</span><span>M</span></div>
 <script type="importmap">
-{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}
+{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}
 </script>
- <script type="module">
+<script type="module">
 import * as THREE from 'three';
-import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 const c=document.getElementById('holo3d');
 const r=new THREE.WebGLRenderer({canvas:c,alpha:true,antialias:true});
 const s=new THREE.Scene();
-const cam=new THREE.PerspectiveCamera(40,1,0.1,1000);
+const cam=new THREE.PerspectiveCamera(40,1,0.1,100);cam.position.set(0,0,6.2);
 function size(){const w=c.clientWidth,h=c.clientHeight;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();}
 size();addEventListener('resize',size);
-const group=new THREE.Group();s.add(group);
-let human=null;const rings=[];
-new GLTFLoader().load('https://threejs.org/examples/models/gltf/Xbot.glb',g=>{
- human=g.scene;
- const meshes=[];
- human.traverse(o=>{if(o.isMesh)meshes.push(o);});
- meshes.forEach(o=>{
-  o.material=new THREE.MeshBasicMaterial({color:0x003cff,transparent:true,opacity:0.38});
-  const wire=new THREE.Mesh(o.geometry,new THREE.MeshBasicMaterial({color:0x00c8ff,wireframe:true,transparent:true,opacity:0.75}));
-  o.add(wire);
- });
- const box=new THREE.Box3().setFromObject(human);
- const center=box.getCenter(new THREE.Vector3());
- const h=box.max.y-box.min.y;
- human.position.set(-center.x,-center.y,-center.z);
- group.add(human);
- cam.position.set(0,0,h*1.55);
- [[0.46,1.25],[0.54,1.05],[0.40,1.5]].forEach(a=>{
-  const rg=new THREE.Group();
-  const rad=h*a[0];
-  rg.add(new THREE.Mesh(new THREE.TorusGeometry(rad,h*0.004,8,160),
-   new THREE.MeshBasicMaterial({color:0x00c8ff,transparent:true,opacity:0.95})));
-  rg.add(new THREE.Mesh(new THREE.TorusGeometry(rad,h*0.010,8,160,Math.PI*0.7),
-   new THREE.MeshBasicMaterial({color:0x66f0ff})));
-  for(let i=0;i<14;i++){
-   const ang=i/14*Math.PI*2;
-   const node=new THREE.Mesh(new THREE.SphereGeometry(h*0.012,10,10),
-    new THREE.MeshBasicMaterial({color:i%3?0x00c8ff:0xbffbff}));
-   node.position.set(Math.cos(ang)*rad,Math.sin(ang)*rad,0);
-   rg.add(node);
-   if(i%2===0){
-    const tick=new THREE.Mesh(new THREE.BoxGeometry(h*0.045,h*0.008,h*0.008),
-     new THREE.MeshBasicMaterial({color:0x00c8ff}));
-    tick.position.set(Math.cos(ang)*(rad+h*0.035),Math.sin(ang)*(rad+h*0.035),0);
-    tick.rotation.z=ang;rg.add(tick);
-   }
+const human=new THREE.Group();s.add(human);
+new THREE.TextureLoader().load('human.webp',tex=>{
+ tex.colorSpace=THREE.SRGBColorSpace;
+ const geo=new THREE.PlaneGeometry(2.15,3.82);
+ for(let i=0;i<28;i++){
+  const z=-0.20+i*(0.40/27);
+  const edge=Math.abs(z)/0.20;
+  const mat=new THREE.ShaderMaterial({
+   uniforms:{map:{value:tex},op:{value:0.16+edge*0.55}},
+   vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
+   fragmentShader:'uniform sampler2D map;uniform float op;varying vec2 vUv;void main(){vec4 t=texture2D(map,vUv);float a=max(t.r,max(t.g,t.b));if(a<0.03)discard;gl_FragColor=vec4(t.rgb*1.25,a*op);}',
+   transparent:true,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending});
+  const layer=new THREE.Mesh(geo,mat);
+  layer.position.z=z;
+  const shrink=1-edge*0.05;
+  layer.scale.set(shrink,1,1);
+  human.add(layer);
+ }
+});
+const rings=[];
+[[1.28,1.25],[1.45,1.05],[1.12,1.5]].forEach(a=>{
+ const rg=new THREE.Group();
+ rg.add(new THREE.Mesh(new THREE.TorusGeometry(a[0],0.006,8,180),
+  new THREE.MeshBasicMaterial({color:0x00c8ff,transparent:true,opacity:0.9})));
+ rg.add(new THREE.Mesh(new THREE.TorusGeometry(a[0],0.014,8,180,Math.PI*0.65),
+  new THREE.MeshBasicMaterial({color:0x7df3ff})));
+ for(let i=0;i<16;i++){
+  const ang=i/16*Math.PI*2;
+  const node=new THREE.Mesh(new THREE.SphereGeometry(0.018,10,10),
+   new THREE.MeshBasicMaterial({color:i%3?0x00c8ff:0xc8fbff}));
+  node.position.set(Math.cos(ang)*a[0],Math.sin(ang)*a[0],0);
+  rg.add(node);
+  if(i%2===0){
+   const tick=new THREE.Mesh(new THREE.BoxGeometry(0.07,0.008,0.008),
+    new THREE.MeshBasicMaterial({color:0x00c8ff}));
+   tick.position.set(Math.cos(ang)*(a[0]+0.05),Math.sin(ang)*(a[0]+0.05),0);
+   tick.rotation.z=ang;rg.add(tick);
   }
-  rg.rotation.x=a[1];group.add(rg);rings.push(rg);
- });
+ }
+ rg.rotation.x=a[1];s.add(rg);rings.push(rg);
 });
 function anim(t){
  requestAnimationFrame(anim);
- if(human)human.rotation.y=-t*0.00045;
- if(rings.length){
-  rings[0].rotation.z=t*0.0009;rings[0].rotation.y=t*0.0004;
-  rings[1].rotation.z=-t*0.0007;rings[1].rotation.x=1.05+Math.sin(t*0.0006)*0.35;
-  rings[2].rotation.y=t*0.0008;rings[2].rotation.x=1.5+Math.cos(t*0.0005)*0.3;
- }
+ human.rotation.y=-t*0.00045;
+ rings[0].rotation.z=t*0.0009;rings[0].rotation.y=t*0.0004;
+ rings[1].rotation.z=-t*0.0007;rings[1].rotation.x=1.05+Math.sin(t*0.0006)*0.35;
+ rings[2].rotation.y=t*0.0008;rings[2].rotation.x=1.5+Math.cos(t*0.0005)*0.3;
  r.render(s,cam);
 }
 requestAnimationFrame(anim);
