@@ -22,7 +22,7 @@ toast("Photo saved, Shibam sir.");
 };
 img.src=URL.createObjectURL(file);
 }
-const holo=document.getElementById("holo"),hx=holo.getContext("2d");
+const holo=document.getElementById("holo")||document.createElement("canvas"),hx=holo.getContext("2d");
 let bodyPts=[];
 function addEllipsoid(cx,cy,rx,ry,rz,n){
 for(let i=0;i<n;i++){
