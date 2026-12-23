@@ -31,18 +31,10 @@
 
 <div class="stat">MEMORY <span id="memcount">0</span><div class="bar"><i></i></div>SYSTEM READY...</div>
 </div>
-  <div class="holoBox">
+<div class="holoBox">
 <style>
-.holoBox{position:relative;overflow:hidden;perspective:700px}
-.holoImg{width:100%;height:92%;object-fit:contain;display:block;mix-blend-mode:screen;animation:holoSpin 14s linear infinite}
-@keyframes holoSpin{0%{transform:scale(1.1) rotateY(0deg)}100%{transform:scale(1.1) rotateY(-360deg)}}
-.ring{position:absolute;left:50%;top:42%;border:2px solid rgba(0,229,255,.8);border-radius:50%;box-shadow:0 0 14px #00e5ff,inset 0 0 14px rgba(0,229,255,.5);pointer-events:none}
-.r1{width:85%;height:38%;margin:-19% 0 0 -42.5%;animation:ringA 6s linear infinite}
-.r2{width:95%;height:30%;margin:-15% 0 0 -47.5%;animation:ringB 9s linear infinite}
-.r3{width:70%;height:55%;margin:-27.5% 0 0 -35%;animation:ringC 11s linear infinite}
-@keyframes ringA{0%{transform:rotateX(72deg) rotateZ(0deg)}100%{transform:rotateX(72deg) rotateZ(360deg)}}
-@keyframes ringB{0%{transform:rotateX(65deg) rotateY(25deg) rotateZ(360deg)}100%{transform:rotateX(65deg) rotateY(25deg) rotateZ(0deg)}}
-@keyframes ringC{0%{transform:rotateY(70deg) rotateZ(0deg)}100%{transform:rotateY(70deg) rotateZ(-360deg)}}
+.holoBox{position:relative;overflow:hidden;background:transparent}
+#holo3d{width:100%;height:92%;display:block}
 .holoName{text-align:center;color:#aef4ff;font-weight:800;letter-spacing:6px;font-size:20px;text-shadow:0 0 12px #00e5ff;height:8%}
 .holoName span{display:inline-block;animation:letterMove 3.5s ease-in-out infinite}
 .holoName span:nth-child(1){--x:-38px;animation-delay:0s}
@@ -52,7 +44,7 @@
 .holoName span:nth-child(5){--x:-32px;animation-delay:.48s}
 .holoName span:nth-child(6){--x:42px;animation-delay:.6s}
 @keyframes letterMove{0%,100%{transform:translateX(var(--x));opacity:.35}35%,75%{transform:translateX(0);opacity:1}}
-.tag{position:absolute;color:#aef4ff;font-size:9px;letter-spacing:2px;font-weight:700;text-shadow:0 0 8px #00e5ff;opacity:0;animation:tagBlink 8s linear infinite;pointer-events:none}
+.tag{position:absolute;color:#aef4ff;font-size:9px;letter-spacing:2px;font-weight:700;text-shadow:0 0 8px #00e5ff;opacity:0;animation:tagBlink 8s linear infinite;pointer-events:none;z-index:2}
 .tag::after{content:"";position:absolute;top:50%;width:34px;height:1px;background:#00e5ff;box-shadow:0 0 8px #00e5ff}
 .tagL{left:4px}.tagL::after{left:100%}
 .tagR{right:4px}.tagR::after{right:100%}
@@ -60,13 +52,50 @@
 .t3{top:52%;animation-delay:4s}.t4{top:70%;animation-delay:6s}
 @keyframes tagBlink{0%,18%,100%{opacity:0}4%,14%{opacity:1}}
 </style>
-<img class="holoImg" src="human.webp">
-<div class="ring r1"></div><div class="ring r2"></div><div class="ring r3"></div>
+<canvas id="holo3d"></canvas>
 <div class="tag tagL t1">SYSTEM</div>
 <div class="tag tagR t2">GMAIL</div>
 <div class="tag tagL t3">DRIVE</div>
 <div class="tag tagR t4">CLASSROOM</div>
 <div class="holoName"><span>S</span><span>H</span><span>I</span><span>B</span><span>A</span><span>M</span></div>
+<script type="importmap">
+{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+const c=document.getElementById('holo3d');
+const r=new THREE.WebGLRenderer({canvas:c,alpha:true,antialias:true});
+const s=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(40,1,0.1,100);cam.position.set(0,0.2,7);
+function size(){const w=c.clientWidth,h=c.clientHeight;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();}
+size();addEventListener('resize',size);
+const group=new THREE.Group();s.add(group);
+let human=null;
+new GLTFLoader().load('https://threejs.org/examples/models/gltf/Xbot.glb',g=>{
+ human=g.scene;
+ human.traverse(o=>{if(o.isMesh){o.material=new THREE.MeshBasicMaterial({color:0x35e8ff,wireframe:true,transparent:true,opacity:0.55});}});
+ const box=new THREE.Box3().setFromObject(human);
+ const h=box.max.y-box.min.y;const sc=3.6/h;human.scale.setScalar(sc);
+ human.position.y=-(box.min.y*sc)-1.8;
+ group.add(human);
+});
+const rings=[];
+[[1.35,0.012,1.25],[1.55,0.010,1.1],[1.15,0.010,1.45]].forEach(a=>{
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(a[0],a[1],8,140),
+ new THREE.MeshBasicMaterial({color:0x35e8ff,transparent:true,opacity:0.9}));
+ ring.rotation.x=a[2];group.add(ring);rings.push(ring);
+});
+function anim(t){
+ requestAnimationFrame(anim);
+ if(human)human.rotation.y=-t*0.00045;
+ rings[0].rotation.z=t*0.0009;rings[0].rotation.y=t*0.0004;
+ rings[1].rotation.z=-t*0.0007;rings[1].rotation.x=1.1+Math.sin(t*0.0006)*0.35;
+ rings[2].rotation.y=t*0.0008;rings[2].rotation.x=1.45+Math.cos(t*0.0005)*0.3;
+ r.render(s,cam);
+}
+requestAnimationFrame(anim);
+</script>
 </div>
 </section>
 <div class="sectionTitle">MY FILES</div>
