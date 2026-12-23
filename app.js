@@ -1,0 +1,317 @@
+const hour=new Date().getHours();
+document.getElementById("greeting").textContent=(hour<12?"Good morning":hour<17?"Good afternoon":"Good evening")+", Shibam sir.";
+function toast(msg){
+const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");
+setTimeout(()=>t.classList.remove("show"),2200);
+}
+function comingSoon(name){toast(name+" plugin coming soon, Shibam sir.");}
+const savedPhoto=localStorage.getItem("shiba_photo");
+if(savedPhoto)document.getElementById("photoWrap").innerHTML='<img src="'+savedPhoto+'">';
+function setPhoto(event){
+const file=event.target.files[0];if(!file)return;
+const img=new Image();
+img.onload=function(){
+const c=document.createElement("canvas");c.width=300;c.height=300;
+const g=c.getContext("2d");
+const s=Math.min(img.width,img.height);
+g.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,300,300);
+const url=c.toDataURL("image/jpeg",0.82);
+localStorage.setItem("shiba_photo",url);
+document.getElementById("photoWrap").innerHTML='<img src="'+url+'">';
+toast("Photo saved, Shibam sir.");
+};
+img.src=URL.createObjectURL(file);
+}
+const holo=document.getElementById("holo"),hx=holo.getContext("2d");
+let bodyPts=[];
+function addEllipsoid(cx,cy,rx,ry,rz,n){
+for(let i=0;i<n;i++){
+const a=Math.random()*Math.PI*2;
+const v=Math.random()*2-1;
+const r=Math.sqrt(1-v*v);
+bodyPts.push({x:cx+Math.cos(a)*r*rx,y:cy+v*ry,z:Math.sin(a)*r*rz});
+}
+}
+function addLimb(x1,y1,x2,y2,rad,n){
+for(let i=0;i<n;i++){
+const t=Math.random();
+const a=Math.random()*Math.PI*2;
+bodyPts.push({x:x1+(x2-x1)*t+Math.cos(a)*rad,y:y1+(y2-y1)*t,z:Math.sin(a)*rad});
+}
+}
+addEllipsoid(0,-1.62,0.27,0.35,0.27,420);
+addEllipsoid(0,-1.18,0.13,0.16,0.13,90);
+addEllipsoid(0,-0.72,0.47,0.58,0.26,950);
+addEllipsoid(0,-0.08,0.4,0.3,0.24,520);
+addLimb(-0.48,-1.02,-0.78,0.28,0.13,520);
+addLimb(0.48,-1.02,0.78,0.28,0.13,520);
+addEllipsoid(-0.8,0.36,0.11,0.16,0.1,90);
+addEllipsoid(0.8,0.36,0.11,0.16,0.1,90);
+addLimb(-0.22,0.08,-0.27,1.62,0.17,650);
+addLimb(0.22,0.08,0.27,1.62,0.17,650);
+addEllipsoid(-0.28,1.72,0.13,0.08,0.24,80);
+addEllipsoid(0.28,1.72,0.13,0.08,0.24,80);
+let angle=0;
+function drawHolo(){
+const box=document.getElementById("holoBox");
+const w=box.clientWidth,h=box.clientHeight;
+if(holo.width!==w||holo.height!==h){holo.width=w;holo.height=h;}
+hx.clearRect(0,0,w,h);
+angle+=0.012;
+const cx=w/2,cy=h*0.47,scale=Math.min(w,h)*0.235;
+const cos=Math.cos(angle),sin=Math.sin(angle);
+hx.strokeStyle="rgba(0,200,255,0.28)";hx.lineWidth=1;
+[-1.95,-1.0,0,1.0,1.86].forEach(yy=>{
+hx.beginPath();hx.ellipse(cx,cy+yy*scale,scale*1.18,scale*0.24,0,0,7);hx.stroke();
+});
+for(let i=0;i<8;i++){
+const a=angle*0.7+i*Math.PI/4;
+const px=cx+Math.cos(a)*scale*1.18;
+hx.strokeStyle="rgba(0,190,255,0.16)";
+hx.beginPath();hx.moveTo(px,cy-1.95*scale);hx.lineTo(px,cy+1.86*scale);hx.stroke();
+}
+const ringY=cy+Math.sin(angle*2.2)*scale*1.45;
+hx.strokeStyle="rgba(140,240,255,0.9)";hx.lineWidth=2;
+hx.shadowColor="#00d5ff";hx.shadowBlur=14;
+hx.beginPath();hx.ellipse(cx,ringY,scale*1.28,scale*0.27,0,0,7);hx.stroke();
+hx.shadowBlur=0;
+const projected=bodyPts.map(p=>{
+const rx=p.x*cos+p.z*sin;
+const rz=-p.x*sin+p.z*cos;
+return {x:cx+rx*scale,y:cy+p.y*scale,z:rz};
+});
+projected.sort((a,b)=>a.z-b.z);
+projected.forEach(p=>{
+const depth=(p.z+0.5);
+hx.fillStyle="rgba(120,230,255,"+(0.22+depth*0.62)+")";
+hx.beginPath();hx.arc(p.x,p.y,depth>0.72?1.55:1.05,0,7);hx.fill();
+});
+hx.strokeStyle="rgba(0,225,255,0.95)";hx.lineWidth=2;
+hx.shadowColor="#00d5ff";hx.shadowBlur=16;
+hx.beginPath();hx.ellipse(cx,cy+1.92*scale,scale*1.34,scale*0.3,0,0,7);hx.stroke();
+hx.beginPath();hx.ellipse(cx,cy+2.02*scale,scale*1.05,scale*0.22,0,0,7);hx.stroke();
+hx.shadowBlur=0;
+requestAnimationFrame(drawHolo);
+}
+drawHolo();
+let key=localStorage.getItem("shiba_key");
+if(!key){key=prompt("Paste your Gemini API key:");if(key)localStorage.setItem("shiba_key",key.trim());}
+let memory=JSON.parse(localStorage.getItem("shiba_memory")||"[]");
+let chats=JSON.parse(localStorage.getItem("shiba_chats")||"[]");
+let notes=JSON.parse(localStorage.getItem("shiba_notes")||"[]");
+let currentId=localStorage.getItem("shiba_current")||null;
+chats=chats.filter(c=>c.msgs&&c.msgs.length>0);
+const chat=document.getElementById("chat");
+function stamp(){
+return new Date().toLocaleString("en-IN",{day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit",hour12:true,timeZone:"Asia/Kolkata"});
+}
+function current(){return chats.find(c=>c.id===currentId);}
+function save(){
+localStorage.setItem("shiba_memory",JSON.stringify(memory.slice(-100)));
+localStorage.setItem("shiba_chats",JSON.stringify(chats.slice(0,50)));
+localStorage.setItem("shiba_notes",JSON.stringify(notes.slice(0,200)));
+localStorage.setItem("shiba_current",currentId||"");
+document.getElementById("memcount").textContent=memory.length;
+document.getElementById("chatCount").textContent=chats.length+" chats";
+document.getElementById("noteCount").textContent=notes.length+" notes";
+renderList();renderNotes();
+}
+function renderList(){
+const list=document.getElementById("chatList");list.innerHTML="";
+chats.forEach(c=>{
+const d=document.createElement("div");
+d.className="chatItem"+(c.id===currentId?" active":"");
+d.textContent=c.title||"New chat";
+d.onclick=()=>{currentId=c.id;save();showChat();document.getElementById("drawer").classList.remove("open");};
+list.appendChild(d);
+});
+}
+function renderNotes(){
+const list=document.getElementById("notesList");list.innerHTML="";
+if(notes.length===0){list.innerHTML='<div class="note">No notes yet, Shibam sir.</div>';return;}
+notes.forEach((n,i)=>{
+const d=document.createElement("div");d.className="note";
+const b=document.createElement("button");b.textContent="✕";
+b.onclick=()=>{notes.splice(i,1);save();};
+d.appendChild(b);
+d.appendChild(document.createTextNode(n.text));
+const s=document.createElement("small");s.textContent=n.time;d.appendChild(s);
+list.appendChild(d);
+});
+}
+function openNotes(){document.getElementById("notesPanel").classList.add("open");renderNotes();}
+function addNote(){
+const input=document.getElementById("noteText");
+const text=input.value.trim();if(!text)return;
+notes.unshift({text:text,time:stamp()});input.value="";save();
+toast("Note saved.");
+}
+function exportBackup(){
+const data={app:"Shiba AI",exportedAt:stamp(),memory:memory,chats:chats,notes:notes,currentId:currentId};
+const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+const a=document.createElement("a");
+a.href=URL.createObjectURL(blob);a.download="shiba-backup.json";a.click();
+URL.revokeObjectURL(a.href);
+toast("Backup downloaded.");
+}
+function importBackup(event){
+const file=event.target.files[0];if(!file)return;
+const reader=new FileReader();
+reader.onload=function(){
+try{
+const data=JSON.parse(reader.result);
+if(!Array.isArray(data.memory)||!Array.isArray(data.chats))throw new Error("bad");
+if(!confirm("Import this backup? Current data will be replaced."))return;
+memory=data.memory;
+chats=data.chats.filter(c=>c.msgs&&c.msgs.length>0);
+notes=Array.isArray(data.notes)?data.notes:[];
+currentId=data.currentId||(chats[0]&&chats[0].id)||null;
+if(chats.length===0)newChat();else{save();showChat();}
+toast("Backup imported.");
+}catch(e){alert("This is not a valid Shiba backup file.");}
+event.target.value="";
+};
+reader.readAsText(file);
+}
+function add(text,cls,time){
+const row=document.createElement("div");row.className="row "+cls;
+const name=document.createElement("div");name.className="name";name.textContent=cls==="me"?"SHIBAM SIR":"SHIBA";
+const d=document.createElement("div");d.className="msg";d.textContent=text;
+row.appendChild(name);row.appendChild(d);
+if(time){const t=document.createElement("div");t.className="time";t.textContent=time;row.appendChild(t);}
+chat.appendChild(row);chat.scrollTop=chat.scrollHeight;return d;
+}
+function showChat(){
+chat.innerHTML="";
+const c=current();
+if(!c||c.msgs.length===0){add("Hello Shibam sir, myself Shiba. How can I help you today?","ai");return;}
+c.msgs.forEach(h=>add(h.parts[0].text,h.role==="user"?"me":"ai",h.time));
+}
+function newChat(){
+const empty=chats.find(c=>c.msgs.length===0);
+if(empty){currentId=empty.id;save();showChat();}
+else{
+const c={id:Date.now().toString(),title:"New chat",msgs:[]};
+chats.unshift(c);currentId=c.id;save();showChat();
+}
+document.getElementById("drawer").classList.remove("open");
+}
+function openChat(){document.getElementById("chatPanel").classList.add("open");showChat();}
+function closeChat(){
+document.getElementById("chatPanel").classList.remove("open");
+document.getElementById("drawer").classList.remove("open");
+}
+function searchOldChats(question){
+const stop=["what","when","where","which","told","first","about","that","this","amar","kobe","kokhon","bolechilam","mone","ache","remember","did","you","your","the","and","for","mine","name"];
+const syn={father:["father","baba","nirmal"],baba:["baba","father","nirmal"],mother:["mother","ma","maa"],birthday:["birthday","jonmo"],school:["school","iskul"],home:["home","bari","nabadwip","nadia"],live:["live","thaki","nabadwip","nadia"]};
+let words=question.toLowerCase().replace(/[^a-z0-9 ]/g," ").split(" ").filter(w=>w.length>2&&!stop.includes(w));
+words.forEach(w=>{if(syn[w])words=words.concat(syn[w]);});
+if(words.length===0)return "";
+const scored=[];
+chats.forEach(c=>{
+c.msgs.forEach((h,i)=>{
+if(c.id===currentId&&i===c.msgs.length-1)return;
+const t=h.parts[0].text;const low=t.toLowerCase();
+if(low.startsWith("error:"))return;
+let score=0;
+words.forEach(w=>{if(low.includes(w))score++;});
+if(score>0)scored.push({score:score,line:"["+(h.time||"time not recorded")+"] "+(h.role==="user"?"Shibam":"Shiba")+": "+t.slice(0,220)});
+});
+});
+scored.sort((a,b)=>b.score-a.score);
+return scored.slice(0,6).map(s=>s.line).join("\n");
+}
+function cleanContents(c){
+const out=[];
+c.msgs.slice(-10).forEach(h=>{
+const t=(h.parts[0].text||"").trim();
+if(!t||t.startsWith("Error:"))return;
+if(out.length===0&&h.role==="model")return;
+if(out.length&&out[out.length-1].role===h.role)out[out.length-1].parts[0].text+="\n"+t;
+else out.push({role:h.role,parts:[{text:t}]});
+});
+while(out.length&&out[0].role==="model")out.shift();
+return out;
+}
+if(chats.length===0)newChat();else{if(!current())currentId=chats[0].id;save();showChat();}
+async function callShiba(sys,c,box){
+const payload={systemInstruction:{parts:[{text:sys}]},contents:cleanContents(c)};
+const url="https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:streamGenerateContent?alt=sse&key="+key;
+const res=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+if(!res.ok)throw new Error("API "+res.status+": "+(await res.text()).slice(0,220));
+const reader=res.body.getReader();const decoder=new TextDecoder();
+let buffer="",full="";
+while(true){
+const part=await reader.read();if(part.done)break;
+buffer+=decoder.decode(part.value,{stream:true});
+const lines=buffer.split("\n");buffer=lines.pop();
+for(const line of lines){
+if(!line.startsWith("data:[STRIPPED]
+try{
+const data=JSON.parse(line.slice(5));
+if(data.error)throw new Error(data.error.message||"API error");
+const partsArr=data.candidates&&data.candidates[0]&&data.candidates[0].content?data.candidates[0].content.parts:[];
+let t="";partsArr.forEach(p=>{if(p.text)t+=p.text;});
+if(t){full+=t;box.textContent=full.split("MEMORY:")[0].trim();chat.scrollTop=chat.scrollHeight;}
+}catch(e){if(e.message&&e.message.indexOf("JSON")===-1)throw e;}
+}
+}
+return full;
+}
+async function send(){
+const input=document.getElementById("text");
+const text=input.value.trim();if(!text)return;
+const lowText=text.toLowerCase();
+if(lowText.startsWith("note koro")||lowText.startsWith("note:")){
+const noteText=text.replace(/^note koro/i,"").replace(/^note:/i,"").trim();
+if(noteText){
+notes.unshift({text:noteText,time:stamp()});save();
+input.value="";add(text,"me",stamp());add("Note saved, Shibam sir.","ai",stamp());return;
+}
+}
+if(!current())newChat();
+const c=current();const myTime=stamp();
+input.value="";add(text,"me",myTime);
+if(c.msgs.length===0)c.title=text.slice(0,40);
+c.msgs.push({role:"user",parts:[{text:text}],time:myTime});save();
+const box=add("Analyzing...","ai");
+const now=new Date().toLocaleString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric",hour:"numeric",minute:"2-digit",hour12:true,timeZone:"Asia/Kolkata"});
+const old=searchOldChats(text);
+let sys="You are Shiba, a smart, friendly and highly accurate AI assistant. ";
+sys+="The user name is Shibam, address him respectfully as Shibam sir sometimes. ";
+sys+="He lives in Nabadwip, Nadia, West Bengal, India. Never say he lives in Siliguri. ";
+sys+="Current date and time in India: "+now+". Use this only when he asks the date or time. ";
+sys+="MEMORY RECORDS ABOUT SHIBAM, WITH THE TIME EACH WAS LEARNED: "+(memory.length?memory.join(" | "):"Nothing yet.")+" ";
+sys+="BEST MATCHING OLDER MESSAGES, WITH RECORDED TIMES: "+(old||"No matching older messages.")+" ";
+sys+="SAVED NOTES: "+(notes.length?notes.slice(0,20).map(n=>n.text).join(" | "):"No notes.")+" ";
+sys+="HOW TO ANALYSE BEFORE ANSWERING, silently: work out what Shibam really means even if his English or Roman Bangla is broken, short, misspelled or in wrong word order. ";
+sys+="If the question is about Shibam or past conversations, use ONLY the memory records and matching older messages above. If records conflict, the newest correction wins. ";
+sys+="ACCURACY: Never invent a fact, date, time, name or number. For past conversations quote the exact recorded date and time; if there is no record, say you have no record instead of guessing. ";
+sys+="For general knowledge, if not sure, say you are not fully sure. ";
+sys+="If he asks what you know about him, list every memory record clearly, without learned times unless he asks when. ";
+sys+="Talk naturally. Never mention dates, times, records or memory unless he asks about the past. ";
+sys+="If his latest message tells a new personal fact NOT in memory, react as hearing it for the first time. Never say you already knew it. ";
+sys+="MEMORY RULE: If his latest message reveals a new or corrected personal fact, preference, routine, plan, relationship, school or work detail, add one final line exactly: MEMORY: the fact in short English. ";
+sys+="Reply in the same language and script as his latest message. Keep replies short, clear and correct unless he asks for details.";
+try{
+let full=await callShiba(sys,c,box);
+if(!full.trim()){box.textContent="One moment, Shibam sir...";full=await callShiba(sys,c,box);}
+let clean=full;
+const m=full.match(/MEMORY:\s*(.+)/);
+if(m){
+const factText=m[1].trim();const low=factText.toLowerCase();
+memory=memory.filter(v=>{
+const vl=v.toLowerCase();
+if(low.includes("nabadwip")&&vl.includes("siliguri"))return false;
+if(low.includes("lives")&&vl.includes("lives"))return false;
+return !vl.startsWith(low);
+});
+memory.push(factText+" (learned on "+myTime+")");
+clean=full.split("MEMORY:")[0].trim();
+}
+if(!clean)clean="Sorry Shibam sir, the model sent an empty reply twice. Please send it once more.";
+box.textContent=clean;
+c.msgs.push({role:"model",parts:[{text:clean}],time:stamp()});save();
+}catch(e){box.textContent="Error: "+e.message;}
+chat.scrollTop=chat.scrollHeight;
+}
