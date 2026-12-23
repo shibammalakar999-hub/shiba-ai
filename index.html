@@ -165,7 +165,9 @@ let chats=JSON.parse(localStorage.getItem("shiba_chats")||"[]");
 let currentId=localStorage.getItem("shiba_current")||null;
 chats=chats.filter(c=>c.msgs&&c.msgs.length>0);
 const chat=document.getElementById("chat");
-function stamp(){return new Date().toLocaleString("en-IN",{day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit",hour12:true,timeZone:"Asia/Kolkata"});}
+function stamp(){
+return new Date().toLocaleString("en-IN",{day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit",hour12:true,timeZone:"Asia/Kolkata"});
+}
 function current(){return chats.find(c=>c.id===currentId);}
 function save(){
 localStorage.setItem("shiba_memory",JSON.stringify(memory.slice(-100)));
@@ -233,20 +235,22 @@ const c={id:Date.now().toString(),title:"New chat",msgs:[]};
 chats.unshift(c);currentId=c.id;save();showChat();closeSidebar();
 }
 function searchOldChats(question){
-const stop=["what","when","where","which","told","first","firstly","about","that","this","amar","kobe","kokhon","bolechilam","bolchilam","mone","ache","remember","did","you","your","the","and","for","mine","name"];
-const syn={father:["father","baba","nirmal"],baba:["baba","father","nirmal"],mother:["mother","ma","maa"],birthday:["birthday","jonmo","2 may"],school:["school","iskul"],home:["home","bari","nabadwip","nadia"],live:["live","thaki","nabadwip","nadia"]};
+const stop=["what","when","where","which","told","first","about","that","this","amar","kobe","kokhon","bolechilam","mone","ache","remember","did","you","your","the","and","for","mine","name"];
+const syn={father:["father","baba","nirmal"],baba:["baba","father","nirmal"],mother:["mother","ma","maa"],birthday:["birthday","jonmo"],school:["school","iskul"],home:["home","bari","nabadwip","nadia"],live:["live","thaki","nabadwip","nadia"]};
 let words=question.toLowerCase().replace(/[^a-z0-9 ]/g," ").split(" ").filter(w=>w.length>2&&!stop.includes(w));
 words.forEach(w=>{if(syn[w])words=words.concat(syn[w]);});
 if(words.length===0)return "";
 const scored=[];
-chats.forEach(c=>{c.msgs.forEach((h,i)=>{
+chats.forEach(c=>{
+c.msgs.forEach((h,i)=>{
 if(c.id===currentId&&i===c.msgs.length-1)return;
 const t=h.parts[0].text;const low=t.toLowerCase();
 if(low.startsWith("error:"))return;
 let score=0;
 words.forEach(w=>{if(low.includes(w))score++;});
 if(score>0)scored.push({score:score,line:"["+(h.time||"time not recorded")+"] "+(h.role==="user"?"Shibam":"Shiba")+": "+t.slice(0,220)});
-});});
+});
+});
 scored.sort((a,b)=>b.score-a.score);
 return scored.slice(0,6).map(s=>s.line).join("\n");
 }
@@ -267,29 +271,45 @@ return out;
 }
 if(chats.length===0){newChat();}else{if(!current())currentId=chats[0].id;save();showChat();}
 async function callShiba(sys,c,box){
-const res=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:streamGenerateContent?alt=sse&key="+key,{
-method:"POST",headers:{"Content-Type":"application/json"},
-body:JSON.stringify({
+const payload={
 systemInstruction:{parts:[{text:sys}]},
-contents:cleanContents(c)})});
+contents:cleanContents(c)
+};
+const url="https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:streamGenerateContent?alt=sse&key="+key;
+const res=await fetch(url,{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify(payload)
+});
 if(!res.ok){
 const errText=await res.text();
 throw new Error("API "+res.status+": "+errText.slice(0,220));
 }
-const reader=res.body.getReader();const decoder=new TextDecoder();
+const reader=res.body.getReader();
+const decoder=new TextDecoder();
 let buffer="",full="";
 while(true){
-const part=await reader.read();if(part.done)break;
+const part=await reader.read();
+if(part.done)break;
 buffer+=decoder.decode(part.value,{stream:true});
-const lines=buffer.split("\n");buffer=lines.pop();
+const lines=buffer.split("\n");
+buffer=lines.pop();
 for(const line of lines){
-if(line.slice(0,5)!=="da"+"ta:")continue;
+if(!line.startsWith("data:"))continue;
 try{
 const data=JSON.parse(line.slice(5));
 if(data.error)throw new Error(data.error.message||"API error");
-const t=data.candidates?.[0]?.content?.parts?.map(p=>p.text||"").join("")||"";
-if(t){full+=t;box.textContent=full.split("MEMORY:")[0].trim();chat.scrollTop=chat.scrollHeight;}
-}catch(e){if(e.message&&!e.message.includes("JSON"))throw e;}
+const partsArr=data.candidates&&data.candidates[0]&&data.candidates[0].content?data.candidates[0].content.parts:[];
+let t="";
+partsArr.forEach(p=>{if(p.text)t+=p.text;});
+if(t){
+full+=t;
+box.textContent=full.split("MEMORY:")[0].trim();
+chat.scrollTop=chat.scrollHeight;
+}
+}catch(e){
+if(e.message&&e.message.indexOf("JSON")===-1)throw e;
+}
 }
 }
 return full;
@@ -305,7 +325,29 @@ c.msgs.push({role:"user",parts:[{text:text}],time:myTime});save();
 const box=add("Analyzing...","ai");
 const now=new Date().toLocaleString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric",hour:"numeric",minute:"2-digit",hour12:true,timeZone:"Asia/Kolkata"});
 const old=searchOldChats(text);
-const sys="You are Shiba, a smart, friendly and highly accurate AI assistant. The user's name is Shibam, address him respectfully as Shibam sir sometimes. He lives in Nabadwip, Nadia, West Bengal, India. Never say he lives in Siliguri. Current date and time in India: "+now+". Use this only when he asks the date or time. MEMORY RECORDS ABOUT SHIBAM, WITH THE TIME EACH WAS LEARNED: "+(memory.length?memory.join(" | "):"Nothing yet.")+" BEST MATCHING OLDER MESSAGES, WITH RECORDED TIMES: "+(old||"No matching older messages.")+" HOW TO ANALYSE BEFORE ANSWERING, silently: 1) Work out what Shibam really means, even if his English or Roman Bangla is broken, short, misspelled or in wrong word order. Examples: 'father name of mine?' means 'What is my father's name?'. 'what do you know till about me?' means 'What do you know about me so far?'. 'india capital?' means 'What is the capital of India?'. 'amar baba naam kobe bollam' means 'When did I tell you my father's name?'. 2) If the question is about Shibam or past conversations, search the memory records and matching older messages above and use ONLY those. 3) Cross-check: if records conflict, the newest correction wins. 4) Answer directly first, then a short explanation only if useful. ACCURACY RULES, MOST IMPORTANT: Never invent a fact, date, time, name or number. For past conversations quote the exact recorded date and time; if there is no record, clearly say you have no record of that instead of guessing. For general knowledge, if you are not sure, say you are not fully sure rather than presenting a guess as fact. Check numbers, dates and spellings carefully before answering. If he asks what you know about him, list every memory record clearly, without learned times unless he asks when. NATURAL BEHAVIOUR: Talk like a real person. Never mention dates, times, records or memory unless he asks about the past or what you remember. If his latest message tells a new personal fact NOT in the memory records, you are hearing it for the FIRST time: react naturally like 'Noted, Shibam sir!'. Never say you already knew it. If he corrects something, apologise briefly and accept it. MEMORY RULE: If his latest message reveals a new or corrected personal fact, preference, routine, plan, relationship, school or work detail, add one final line exactly: MEMORY: the fact in short English. LANGUAGE: Reply in the same language and script as his latest message. English means English, Roman Bangla means Roman Bangla, Bengali script means Bengali script. Keep replies short, clear and correct, unless he asks for details or a list.";
+let sys="You are Shiba, a smart, friendly and highly accurate AI assistant. ";
+sys+="The user name is Shibam, address him respectfully as Shibam sir sometimes. ";
+sys+="He lives in Nabadwip, Nadia, West Bengal, India. Never say he lives in Siliguri. ";
+sys+="Current date and time in India: "+now+". Use this only when he asks the date or time. ";
+sys+="MEMORY RECORDS ABOUT SHIBAM, WITH THE TIME EACH WAS LEARNED: "+(memory.length?memory.join(" | "):"Nothing yet.")+" ";
+sys+="BEST MATCHING OLDER MESSAGES, WITH RECORDED TIMES: "+(old||"No matching older messages.")+" ";
+sys+="HOW TO ANALYSE BEFORE ANSWERING, silently: ";
+sys+="1) Work out what Shibam really means, even if his English or Roman Bangla is broken, short, misspelled or in wrong word order. ";
+sys+="Examples: father name of mine means What is my father name. what do you know till about me means What do you know about me so far. india capital means What is the capital of India. amar baba naam kobe bollam means When did I tell you my father name. ";
+sys+="2) If the question is about Shibam or past conversations, search the memory records and matching older messages above and use ONLY those. ";
+sys+="3) Cross-check: if records conflict, the newest correction wins. ";
+sys+="4) Answer directly first, then a short explanation only if useful. ";
+sys+="ACCURACY RULES, MOST IMPORTANT: Never invent a fact, date, time, name or number. ";
+sys+="For past conversations quote the exact recorded date and time; if there is no record, clearly say you have no record of that instead of guessing. ";
+sys+="For general knowledge, if you are not sure, say you are not fully sure rather than presenting a guess as fact. ";
+sys+="Check numbers, dates and spellings carefully before answering. ";
+sys+="If he asks what you know about him, list every memory record clearly, without learned times unless he asks when. ";
+sys+="NATURAL BEHAVIOUR: Talk like a real person. Never mention dates, times, records or memory unless he asks about the past or what you remember. ";
+sys+="If his latest message tells a new personal fact NOT in the memory records, you are hearing it for the FIRST time: react naturally. Never say you already knew it. ";
+sys+="If he corrects something, apologise briefly and accept it. ";
+sys+="MEMORY RULE: If his latest message reveals a new or corrected personal fact, preference, routine, plan, relationship, school or work detail, add one final line exactly: MEMORY: the fact in short English. ";
+sys+="LANGUAGE: Reply in the same language and script as his latest message. English means English, Roman Bangla means Roman Bangla, Bengali script means Bengali script. ";
+sys+="Keep replies short, clear and correct, unless he asks for details or a list.";
 try{
 let full=await callShiba(sys,c,box);
 if(!full.trim()){
