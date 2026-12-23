@@ -22,14 +22,14 @@ header{position:relative;z-index:2;padding:12px 12px 8px;text-align:center;backg
 .panel .bar i{display:block;height:100%;width:70%;background:#00e5ff;box-shadow:0 0 8px #00e5ff;animation:load 2.4s ease-in-out infinite alternate}
 @keyframes load{from{width:35%}to{width:92%}}
 .corewrap{width:150px;height:150px;margin:2px auto 0;position:relative}
-.octa{position:absolute;inset:14px;background:linear-gradient(135deg,rgba(0,190,255,.35),rgba(0,70,170,.2));clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%);box-shadow:inset 0 0 30px rgba(0,220,255,.8);animation:octapulse 2s ease-in-out infinite}
+.octa{position:absolute;inset:14px;background:linear-gradient(135deg,rgba(0,190,255,.35),rgba(0,70,170,.2));clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%);animation:octapulse 2s ease-in-out infinite}
 .octa2{position:absolute;inset:24px;background:rgba(1,16,40,.72);clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%)}
 @keyframes octapulse{0%,100%{filter:drop-shadow(0 0 8px rgba(0,210,255,.8))}50%{filter:drop-shadow(0 0 22px rgba(0,230,255,1))}}
 .hudring{position:absolute;inset:0;border-radius:50%;border:2px dashed rgba(0,225,255,.75);animation:spin 14s linear infinite}
 .hudring2{position:absolute;inset:6px;border-radius:50%;border:1px solid transparent;border-top-color:#00e5ff;border-bottom-color:#0077ff;box-shadow:0 0 18px rgba(0,190,255,.7);animation:spinr 5s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes spinr{to{transform:rotate(-360deg)}}
-.cube{width:46px;height:46px;position:absolute;left:50%;top:50%;margin:-23px 0 0 -23px;transform-style:preserve-3d;perspective:500px;animation:cubespin 8s linear infinite}
+.cube{width:46px;height:46px;position:absolute;left:50%;top:50%;margin:-23px 0 0 -23px;transform-style:preserve-3d;animation:cubespin 8s linear infinite}
 @keyframes cubespin{from{transform:rotateX(-22deg) rotateY(0deg)}to{transform:rotateX(-22deg) rotateY(360deg)}}
 .face{position:absolute;inset:0;border:1.5px solid rgba(140,240,255,.95);background:linear-gradient(rgba(0,220,255,.4) 1px,transparent 1px),linear-gradient(90deg,rgba(0,220,255,.4) 1px,transparent 1px),radial-gradient(circle,rgba(190,250,255,.85),rgba(0,140,255,.45) 65%);background-size:8px 8px,8px 8px,100% 100%;box-shadow:inset 0 0 16px rgba(0,225,255,.95),0 0 16px rgba(0,200,255,.8)}
 .f1{transform:rotateY(0deg) translateZ(23px)}.f2{transform:rotateY(90deg) translateZ(23px)}
@@ -112,17 +112,14 @@ parts=Array.from({length:55},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.ra
 traces=[];
 for(let i=0;i<26;i++){
 const cx=W/2,cy=H*0.2,a=Math.random()*Math.PI*2,d=90+Math.random()*Math.max(W,H)*0.55;
-const ex=cx+Math.cos(a)*d,ey=cy+Math.sin(a)*d*0.7;
-traces.push({x1:cx,y1:cy,xm:ex,y2:ey,p:Math.random(),sp:0.003+Math.random()*0.006});
+traces.push({x1:cx,y1:cy,xm:cx+Math.cos(a)*d,y2:cy+Math.sin(a)*d*0.7,p:Math.random(),sp:0.003+Math.random()*0.006});
 }
 cols=[];
 for(let i=0;i<Math.floor(W/46);i++)cols.push({x:i*46+10,y:Math.random()*H,s:0.6+Math.random()*1.1});
 }
 resizeBg();addEventListener("resize",resizeBg);
 function drawBg(){
-tick+=0.016;
-x.clearRect(0,0,W,H);
-x.font="13px monospace";
+tick+=0.016;x.clearRect(0,0,W,H);x.font="13px monospace";
 cols.forEach(c=>{
 c.y+=c.s;if(c.y>H+120)c.y=-120;
 for(let j=0;j<9;j++){
@@ -192,9 +189,7 @@ function exportBackup(){
 const data={app:"Shiba AI",exportedAt:stamp(),memory:memory,chats:chats,currentId:currentId};
 const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
 const a=document.createElement("a");
-a.href=URL.createObjectURL(blob);
-a.download="shiba-backup.json";
-a.click();
+a.href=URL.createObjectURL(blob);a.download="shiba-backup.json";a.click();
 URL.revokeObjectURL(a.href);
 alert("Backup downloaded, Shibam sir! Keep this file safe.");
 }
@@ -250,12 +245,41 @@ return scored.slice(0,6).map(s=>s.line).join("\n");
 }
 function needsDeepThinking(text){
 const t=text.toLowerCase();
-const deepWords=["explain","bujhiye","keno","why","how does","analysis","analyse","analyze","details","compare","difference","plan","solve","calculate","math","summary","summarize"];
+const deepWords=["explain","bujhiye","keno","why","how does","analysis","analyse","analyze","details","compare","difference","plan","solve","calculate","math","summary","summarize","what do you know","ki ki jano"];
 if(deepWords.some(w=>t.includes(w)))return true;
 if(text.length>200)return true;
 return false;
 }
 if(chats.length===0){newChat();}else{if(!current())currentId=chats[0].id;save();showChat();}
+async function callShiba(sys,c,deep,box){
+const res=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:streamGenerateContent?alt=sse&key="+key,{
+method:"POST",headers:{"Content-Type":"application/json"},
+body:JSON.stringify({
+systemInstruction:{parts:[{text:sys}]},
+contents:c.msgs.slice(-8).map(h=>({role:h.role,parts:h.parts})),
+generationConfig:{temperature:0.3,thinkingConfig:{thinkingBudget:deep?256:0}}})});
+if(!res.ok){
+const errText=await res.text();
+throw new Error("API "+res.status+": "+errText.slice(0,180));
+}
+const reader=res.body.getReader();const decoder=new TextDecoder();
+let buffer="",full="";
+while(true){
+const part=await reader.read();if(part.done)break;
+buffer+=decoder.decode(part.value,{stream:true});
+const lines=buffer.split("\n");buffer=lines.pop();
+for(const line of lines){
+if(line.slice(0,5)!=="da"+"ta:")continue;
+try{
+const data=JSON.parse(line.slice(5));
+if(data.error)throw new Error(data.error.message||"API error");
+const t=data.candidates?.[0]?.content?.parts?.map(p=>p.text||"").join("")||"";
+if(t){full+=t;box.textContent=full.split("MEMORY:")[0].trim();chat.scrollTop=chat.scrollHeight;}
+}catch(e){if(e.message&&e.message!=="API error"&&!e.message.includes("JSON"))throw e;}
+}
+}
+return full;
+}
 async function send(){
 const input=document.getElementById("text");
 const text=input.value.trim();if(!text)return;
@@ -268,33 +292,17 @@ c.msgs.push({role:"user",parts:[{text:text}],time:myTime});save();
 const box=add(deep?"Thinking deeply...":"Analyzing...","ai");
 const now=new Date().toLocaleString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric",hour:"numeric",minute:"2-digit",hour12:true,timeZone:"Asia/Kolkata"});
 const old=searchOldChats(text);
-const sys="You are Shiba, a smart and friendly AI assistant. The user's name is Shibam, address him respectfully as Shibam sir sometimes. He lives in Siliguri, West Bengal, India. Current date and time in India: "+now+". Use this only when he asks the date or time. MEMORY RECORDS ABOUT SHIBAM, WITH THE TIME EACH WAS LEARNED: "+(memory.length?memory.join(" | "):"Nothing yet.")+" BEST MATCHING OLDER MESSAGES, WITH RECORDED TIMES: "+(old||"No matching older messages.")+" ACCURACY RULE FOR THE PAST, MOST IMPORTANT: When Shibam asks about anything from past conversations, answer ONLY from the memory records and matching older messages above. Quote the exact recorded date and time from them. NEVER invent, guess or estimate a date, time or fact about the past. If it is not in the records, clearly say you have no record of that. NATURAL BEHAVIOUR: Talk like a real person. NEVER mention dates, times, records or memory unless he asks about the past or what you remember. If his latest message tells a new personal fact NOT in the memory records, you are hearing it for the FIRST time: react naturally like 'Noted, Shibam sir!'. NEVER say you already knew it. MEMORY RULE: If his latest message reveals a new personal fact, preference, routine, plan, relationship, school or work detail not already in memory, add one final line exactly: MEMORY: the fact in short English. UNDERSTANDING: He often writes short, broken English and Roman Bangla. Understand his real intention, give the direct answer first in a complete sentence, never repeat his question as an incomplete sentence. LANGUAGE: Reply in the same language and script as his latest message. English means English, Roman Bangla means Roman Bangla, Bengali script means Bengali script. Keep replies short, clear and correct, unless he asks for details.";
+const sys="You are Shiba, a smart and friendly AI assistant. The user's name is Shibam, address him respectfully as Shibam sir sometimes. He lives in Siliguri, West Bengal, India. Current date and time in India: "+now+". Use this only when he asks the date or time. MEMORY RECORDS ABOUT SHIBAM, WITH THE TIME EACH WAS LEARNED: "+(memory.length?memory.join(" | "):"Nothing yet.")+" BEST MATCHING OLDER MESSAGES, WITH RECORDED TIMES: "+(old||"No matching older messages.")+" ACCURACY RULE FOR THE PAST, MOST IMPORTANT: When Shibam asks about anything from past conversations, answer ONLY from the memory records and matching older messages above. Quote the exact recorded date and time from them. NEVER invent, guess or estimate a date, time or fact about the past. If it is not in the records, clearly say you have no record of that. If he asks what you know about him, list every memory record in a clear list, without the learned times unless he asks when. NATURAL BEHAVIOUR: Talk like a real person. NEVER mention dates, times, records or memory unless he asks about the past or what you remember. If his latest message tells a new personal fact NOT in the memory records, you are hearing it for the FIRST time: react naturally like 'Noted, Shibam sir!'. NEVER say you already knew it. MEMORY RULE: If his latest message reveals a new personal fact, preference, routine, plan, relationship, school or work detail not already in memory, add one final line exactly: MEMORY: the fact in short English. UNDERSTANDING: He often writes short, broken English and Roman Bangla. Understand his real intention, give the direct answer first in a complete sentence, never repeat his question as an incomplete sentence. LANGUAGE: Reply in the same language and script as his latest message. English means English, Roman Bangla means Roman Bangla, Bengali script means Bengali script. Keep replies short, clear and correct, unless he asks for details or a list.";
 try{
-const res=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:streamGenerateContent?alt=sse&key="+key,{
-method:"POST",headers:{"Content-Type":"application/json"},
-body:JSON.stringify({
-systemInstruction:{parts:[{text:sys}]},
-contents:c.msgs.slice(-8).map(h=>({role:h.role,parts:h.parts})),
-generationConfig:{temperature:0.3,thinkingConfig:{thinkingBudget:deep?256:0}}})});
-const reader=res.body.getReader();const decoder=new TextDecoder();
-let buffer="",full="";
-while(true){
-const part=await reader.read();if(part.done)break;
-buffer+=decoder.decode(part.value,{stream:true});
-const lines=buffer.split("\n");buffer=lines.pop();
-for(const line of lines){
-if(line.slice(0,5)!=="da"+"ta:")continue;
-try{
-const data=JSON.parse(line.slice(5));
-const t=data.candidates?.[0]?.content?.parts?.map(p=>p.text||"").join("")||"";
-if(t){full+=t;box.textContent=full.split("MEMORY:")[0].trim();chat.scrollTop=chat.scrollHeight;}
-}catch(e){}
-}
+let full=await callShiba(sys,c,deep,box);
+if(!full.trim()){
+box.textContent="One moment, Shibam sir...";
+full=await callShiba(sys,c,true,box);
 }
 let clean=full;
 const m=full.match(/MEMORY:\s*(.+)/);
-if(m){const fact=m[1].trim()+" (learned on "+myTime+")";if(!memory.some(x=>x.startsWith(m[1].trim())))memory.push(fact);clean=full.split("MEMORY:")[0].trim();}
-if(!clean)clean="Sorry Shibam sir, I could not understand that. Please try again.";
+if(m){const fact=m[1].trim()+" (learned on "+myTime+")";if(!memory.some(v=>v.startsWith(m[1].trim())))memory.push(fact);clean=full.split("MEMORY:")[0].trim();}
+if(!clean)clean="Sorry Shibam sir, the model sent an empty reply twice. Please send it once more.";
 box.textContent=clean;
 c.msgs.push({role:"model",parts:[{text:clean}],time:stamp()});save();
 }catch(e){box.textContent="Error: "+e.message;}
