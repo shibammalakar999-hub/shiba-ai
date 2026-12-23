@@ -250,13 +250,28 @@ if(deepWords.some(w=>t.includes(w)))return true;
 if(text.length>200)return true;
 return false;
 }
+function cleanContents(c){
+const out=[];
+c.msgs.slice(-10).forEach(h=>{
+const t=(h.parts[0].text||"").trim();
+if(!t||t.startsWith("Error: API"))return;
+if(out.length===0&&h.role==="model")return;
+if(out.length&&out[out.length-1].role===h.role){
+out[out.length-1].parts[0].text+="\n"+t;
+}else{
+out.push({role:h.role,parts:[{text:t}]});
+}
+});
+while(out.length&&out[0].role==="model")out.shift();
+return out;
+}
 if(chats.length===0){newChat();}else{if(!current())currentId=chats[0].id;save();showChat();}
 async function callShiba(sys,c,deep,box){
 const res=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:streamGenerateContent?alt=sse&key="+key,{
 method:"POST",headers:{"Content-Type":"application/json"},
 body:JSON.stringify({
 systemInstruction:{parts:[{text:sys}]},
-contents:c.msgs.slice(-8).map(h=>({role:h.role,parts:h.parts})),
+contents:cleanContents(c),
 generationConfig:{temperature:0.3,thinkingConfig:{thinkingBudget:deep?256:0}}})});
 if(!res.ok){
 const errText=await res.text();
@@ -275,7 +290,7 @@ const data=JSON.parse(line.slice(5));
 if(data.error)throw new Error(data.error.message||"API error");
 const t=data.candidates?.[0]?.content?.parts?.map(p=>p.text||"").join("")||"";
 if(t){full+=t;box.textContent=full.split("MEMORY:")[0].trim();chat.scrollTop=chat.scrollHeight;}
-}catch(e){if(e.message&&e.message!=="API error"&&!e.message.includes("JSON"))throw e;}
+}catch(e){if(e.message&&!e.message.includes("JSON"))throw e;}
 }
 }
 return full;
@@ -292,7 +307,7 @@ c.msgs.push({role:"user",parts:[{text:text}],time:myTime});save();
 const box=add(deep?"Thinking deeply...":"Analyzing...","ai");
 const now=new Date().toLocaleString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric",hour:"numeric",minute:"2-digit",hour12:true,timeZone:"Asia/Kolkata"});
 const old=searchOldChats(text);
-const sys="You are Shiba, a smart and friendly AI assistant. The user's name is Shibam, address him respectfully as Shibam sir sometimes. He lives in Siliguri, West Bengal, India. Current date and time in India: "+now+". Use this only when he asks the date or time. MEMORY RECORDS ABOUT SHIBAM, WITH THE TIME EACH WAS LEARNED: "+(memory.length?memory.join(" | "):"Nothing yet.")+" BEST MATCHING OLDER MESSAGES, WITH RECORDED TIMES: "+(old||"No matching older messages.")+" ACCURACY RULE FOR THE PAST, MOST IMPORTANT: When Shibam asks about anything from past conversations, answer ONLY from the memory records and matching older messages above. Quote the exact recorded date and time from them. NEVER invent, guess or estimate a date, time or fact about the past. If it is not in the records, clearly say you have no record of that. If he asks what you know about him, list every memory record in a clear list, without the learned times unless he asks when. NATURAL BEHAVIOUR: Talk like a real person. NEVER mention dates, times, records or memory unless he asks about the past or what you remember. If his latest message tells a new personal fact NOT in the memory records, you are hearing it for the FIRST time: react naturally like 'Noted, Shibam sir!'. NEVER say you already knew it. MEMORY RULE: If his latest message reveals a new personal fact, preference, routine, plan, relationship, school or work detail not already in memory, add one final line exactly: MEMORY: the fact in short English. UNDERSTANDING: He often writes short, broken English and Roman Bangla. Understand his real intention, give the direct answer first in a complete sentence, never repeat his question as an incomplete sentence. LANGUAGE: Reply in the same language and script as his latest message. English means English, Roman Bangla means Roman Bangla, Bengali script means Bengali script. Keep replies short, clear and correct, unless he asks for details or a list.";
+const sys="You are Shiba, a smart and friendly AI assistant. The user's name is Shibam, address him respectfully as Shibam sir sometimes. He lives in Nabadwip, Nadia, West Bengal, India. Never say he lives in Siliguri. Current date and time in India: "+now+". Use this only when he asks the date or time. MEMORY RECORDS ABOUT SHIBAM, WITH THE TIME EACH WAS LEARNED: "+(memory.length?memory.join(" | "):"Nothing yet.")+" BEST MATCHING OLDER MESSAGES, WITH RECORDED TIMES: "+(old||"No matching older messages.")+" ACCURACY RULE FOR THE PAST, MOST IMPORTANT: When Shibam asks about anything from past conversations, answer ONLY from the memory records and matching older messages above. Quote the exact recorded date and time from them. NEVER invent, guess or estimate a date, time or fact about the past. If it is not in the records, clearly say you have no record of that. If he asks what you know about him, list every memory record in a clear list, without the learned times unless he asks when. If two records conflict, the newest correction wins and the old wrong one must not be repeated. NATURAL BEHAVIOUR: Talk like a real person. NEVER mention dates, times, records or memory unless he asks about the past or what you remember. If his latest message tells a new personal fact NOT in the memory records, you are hearing it for the FIRST time: react naturally like 'Noted, Shibam sir!'. NEVER say you already knew it. If he corrects something, apologise briefly and accept the correction. MEMORY RULE: If his latest message reveals a new or corrected personal fact, preference, routine, plan, relationship, school or work detail, add one final line exactly: MEMORY: the fact in short English. UNDERSTANDING: He often writes short, broken English and Roman Bangla. Understand his real intention, give the direct answer first in a complete sentence, never repeat his question as an incomplete sentence. LANGUAGE: Reply in the same language and script as his latest message. English means English, Roman Bangla means Roman Bangla, Bengali script means Bengali script. Keep replies short, clear and correct, unless he asks for details or a list.";
 try{
 let full=await callShiba(sys,c,deep,box);
 if(!full.trim()){
@@ -301,7 +316,18 @@ full=await callShiba(sys,c,true,box);
 }
 let clean=full;
 const m=full.match(/MEMORY:\s*(.+)/);
-if(m){const fact=m[1].trim()+" (learned on "+myTime+")";if(!memory.some(v=>v.startsWith(m[1].trim())))memory.push(fact);clean=full.split("MEMORY:")[0].trim();}
+if(m){
+const factText=m[1].trim();
+const low=factText.toLowerCase();
+memory=memory.filter(v=>{
+const vl=v.toLowerCase();
+if(low.includes("nabadwip")&&vl.includes("siliguri"))return false;
+if(low.includes("lives")&&vl.includes("lives"))return false;
+return !vl.startsWith(low);
+});
+memory.push(factText+" (learned on "+myTime+")");
+clean=full.split("MEMORY:")[0].trim();
+}
 if(!clean)clean="Sorry Shibam sir, the model sent an empty reply twice. Please send it once more.";
 box.textContent=clean;
 c.msgs.push({role:"model",parts:[{text:clean}],time:stamp()});save();
