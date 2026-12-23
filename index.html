@@ -6,20 +6,32 @@
 <title>Shiba AI</title>
 <style>
 *{box-sizing:border-box}
-body{font-family:Arial,sans-serif;background:#000;color:#fff;margin:0;display:flex;flex-direction:column;height:100vh;background-image:radial-gradient(circle at 20% 20%,rgba(0,120,255,.25),transparent 40%),radial-gradient(circle at 80% 80%,rgba(255,0,80,.2),transparent 40%)}
-header{padding:16px;text-align:center;font-size:24px;font-weight:bold;letter-spacing:2px;text-shadow:0 0 12px #00cfff}
-#chat{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column}
-.msg{max-width:82%;padding:12px 15px;margin:8px 0;border-radius:16px;white-space:pre-wrap;line-height:1.5;background:rgba(255,255,255,.07);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.25);animation:glow 4s linear infinite}
-.me{margin-left:auto;background:rgba(0,100,255,.22)}
+html,body{overflow-x:hidden}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#010814;color:#dff4ff;margin:0;display:flex;flex-direction:column;height:100vh;background-image:linear-gradient(rgba(0,170,255,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(0,170,255,.12) 1px,transparent 1px),radial-gradient(circle at 50% 30%,rgba(0,120,255,.35),transparent 55%);background-size:38px 38px,38px 38px,100% 100%;animation:gridmove 6s linear infinite}
+@keyframes gridmove{to{background-position:0 38px,38px 0,0 0}}
+body::after{content:"";position:fixed;left:0;right:0;height:90px;top:-90px;background:linear-gradient(transparent,rgba(0,200,255,.18),transparent);animation:scan 5s linear infinite;pointer-events:none}
+@keyframes scan{to{transform:translateY(120vh)}}
+header{padding:14px;text-align:center;background:rgba(0,40,90,.35);backdrop-filter:blur(10px);border-bottom:1px solid rgba(0,200,255,.7);box-shadow:0 0 22px rgba(0,160,255,.55)}
+.core{width:54px;height:54px;margin:0 auto 6px;border-radius:50%;border:3px solid transparent;border-top-color:#00d5ff;border-right-color:#0077ff;box-shadow:0 0 24px #009dff,inset 0 0 18px #009dff;animation:spin 2.4s linear infinite;position:relative}
+.core::after{content:"";position:absolute;inset:14px;border-radius:50%;background:radial-gradient(circle,#bdf3ff,#009dff 60%,transparent);box-shadow:0 0 20px #00cfff}
+@keyframes spin{to{transform:rotate(360deg)}}
+h1{margin:0;font-size:24px;letter-spacing:5px;text-shadow:0 0 14px #00cfff}
+.status{font-size:11px;letter-spacing:3px;color:#7fdcff;margin-top:4px}
+#chat{flex:1;overflow-y:auto;overflow-x:hidden;padding:16px;width:100%;max-width:920px;margin:0 auto;display:flex;flex-direction:column}
+.msg{width:fit-content;max-width:85%;padding:12px 15px;margin:8px 0;border-radius:14px;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;line-height:1.55;background:rgba(0,70,140,.28);backdrop-filter:blur(12px);border:1px solid rgba(0,205,255,.85);box-shadow:0 0 16px rgba(0,165,255,.55),inset 0 0 18px rgba(0,140,255,.18)}
+.me{margin-left:auto;background:rgba(0,110,255,.32)}
 .ai{margin-right:auto}
-@keyframes glow{0%{border-color:#ff004c;box-shadow:0 0 14px #ff004c}25%{border-color:#00ff88;box-shadow:0 0 14px #00ff88}50%{border-color:#00cfff;box-shadow:0 0 14px #00cfff}75%{border-color:#ffe600;box-shadow:0 0 14px #ffe600}100%{border-color:#ff004c;box-shadow:0 0 14px #ff004c}}
-#box{display:flex;gap:8px;padding:12px;background:rgba(255,255,255,.05);backdrop-filter:blur(12px)}
-input{flex:1;padding:13px;border-radius:12px;border:1px solid #00cfff;background:rgba(0,0,0,.6);color:#fff;font-size:16px;outline:none;box-shadow:0 0 12px rgba(0,207,255,.6)}
-button{padding:12px 20px;border:none;border-radius:12px;background:#0066ff;color:#fff;font-size:16px;cursor:pointer;box-shadow:0 0 14px #0066ff}
+#box{display:flex;gap:8px;padding:12px;width:100%;max-width:920px;margin:0 auto;background:rgba(0,35,80,.35);backdrop-filter:blur(12px)}
+input{flex:1;min-width:0;padding:13px;border-radius:12px;border:1px solid #00cfff;background:rgba(0,20,50,.65);color:#fff;font-size:16px;outline:none;box-shadow:0 0 14px rgba(0,190,255,.65)}
+button{padding:12px 20px;border:1px solid #00d5ff;border-radius:12px;background:rgba(0,90,200,.55);color:#fff;font-size:16px;cursor:pointer;box-shadow:0 0 16px rgba(0,170,255,.8)}
 </style>
 </head>
 <body>
-<header>SHIBA AI</header>
+<header>
+<div class="core"></div>
+<h1>SHIBA AI</h1>
+<div class="status">SYSTEM ONLINE • ANALYZING</div>
+</header>
 <div id="chat"></div>
 <div id="box">
 <input id="text" placeholder="Message Shiba..." onkeydown="if(event.key==='Enter')send()">
@@ -37,7 +49,7 @@ const input=document.getElementById("text");
 const text=input.value.trim();if(!text)return;
 input.value="";add(text,"me");
 history.push({role:"user",parts:[{text:text}]});
-const wait=add("Shiba is thinking...","ai");
+const wait=add("Analyzing...","ai");
 try{
 const res=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key="+key,{
 method:"POST",headers:{"Content-Type":"application/json"},
