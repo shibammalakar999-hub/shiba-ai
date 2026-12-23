@@ -315,5 +315,77 @@ window.saveCrop=function(){
  setTimeout(function(){clearInterval(timer);},10000);
 })();
 </script>
+ <style>
+#chatPanel{position:fixed;inset:0;z-index:9000;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .35s ease;background:
+linear-gradient(rgba(0,229,255,.05) 1px,transparent 1px),
+linear-gradient(90deg,rgba(0,229,255,.05) 1px,transparent 1px),
+radial-gradient(circle at 50% 0%,#06324d 0%,#02101d 55%,#01070f 100%);
+background-size:36px 36px,36px 36px,100% 100%;color:#dff8ff}
+#chatPanel.open{transform:translateX(0)}
+#binaryRain{position:absolute;inset:0;width:100%;height:100%;opacity:.16;pointer-events:none}
+.chatHead{position:relative;z-index:2;display:flex;align-items:center;gap:12px;padding:14px 16px 10px;background:rgba(2,18,30,.82);border-bottom:1px solid rgba(0,229,255,.35);box-shadow:0 4px 24px rgba(0,180,255,.25)}
+.chatHead button{background:rgba(0,60,90,.45);border:1px solid rgba(0,229,255,.55);color:#aef4ff;width:42px;height:42px;border-radius:10px;font-size:20px;cursor:pointer;box-shadow:0 0 12px rgba(0,200,255,.35)}
+.chatHead>div{flex:1;text-align:center}
+.cubeLogo{font-size:30px;color:#8df5ff;text-shadow:0 0 14px #00e5ff;line-height:1}
+.chatTitle{font-size:24px;font-weight:800;letter-spacing:4px;color:#eafcff;text-shadow:0 0 14px #00c8ff}
+.chatTitle span{color:#00e5ff}
+.chatSub{font-size:10px;letter-spacing:4px;color:#7fe9ff;margin-top:2px}
+.binaryLine{position:relative;z-index:2;text-align:center;font-family:monospace;font-size:10px;letter-spacing:3px;color:rgba(0,229,255,.65);padding:5px 0;background:rgba(2,18,30,.6);border-bottom:1px solid rgba(0,229,255,.18);overflow:hidden;white-space:nowrap}
+#chat{position:relative;z-index:1;flex:1;overflow-y:auto;padding:18px 14px;display:flex;flex-direction:column;gap:14px}
+#chat .row{max-width:86%;display:flex;flex-direction:column}
+#chat .row.ai{align-self:flex-start;align-items:flex-start}
+#chat .row.me{align-self:flex-end;align-items:flex-end}
+#chat .name{font-size:10px;font-weight:800;letter-spacing:3px;color:#8df5ff;text-shadow:0 0 8px #00c8ff;margin:0 6px 5px}
+#chat .row.me .name{color:#bffcff}
+#chat .msg{padding:13px 16px;font-size:16px;line-height:1.5;word-break:break-word;color:#eafcff;background:linear-gradient(145deg,rgba(0,70,105,.72),rgba(0,30,55,.82));border:1px solid rgba(0,229,255,.65);border-radius:4px 16px 16px 16px;box-shadow:0 0 16px rgba(0,190,255,.28),inset 0 0 18px rgba(0,180,255,.12)}
+#chat .row.me .msg{background:linear-gradient(145deg,rgba(0,120,165,.8),rgba(0,55,95,.88));border-radius:16px 4px 16px 16px}
+#chat .time{font-size:10px;color:rgba(170,240,255,.75);margin:5px 6px 0}
+#box{position:relative;z-index:2;display:flex;gap:10px;padding:12px;background:rgba(2,18,30,.88);border-top:1px solid rgba(0,229,255,.35)}
+#text{flex:1;min-width:0;padding:14px 16px;border-radius:12px;border:1px solid rgba(0,229,255,.6);background:rgba(0,35,60,.75);color:#eafcff;font-size:16px;outline:none;box-shadow:inset 0 0 14px rgba(0,180,255,.15)}
+#text::placeholder{color:rgba(170,240,255,.65)}
+#sendBtn{padding:0 22px;border-radius:12px;border:1px solid #00e5ff;background:linear-gradient(180deg,#00b8e6,#0077b6);color:#fff;font-weight:800;letter-spacing:2px;cursor:pointer;box-shadow:0 0 18px rgba(0,200,255,.55)}
+</style>
+<script>
+(function(){
+ var panel=document.getElementById('chatPanel');
+ if(!panel)return;
+ var head=panel.querySelector('.chatHead');
+ var title=head?head.querySelector('div'):null;
+ if(title){
+  title.innerHTML='<div class="cubeLogo">⬢</div>'+
+   '<div class="chatTitle">SHIBA <span>AI</span></div>'+
+   '<div class="chatSub">● SYSTEM ONLINE</div>';
+ }
+ if(head&&!panel.querySelector('.binaryLine')){
+  var line=document.createElement('div');
+  line.className='binaryLine';
+  line.textContent='01010011 01001000 01001001 01000010 01000001 00100000 01000001 01001001';
+  head.after(line);
+ }
+ if(!document.getElementById('binaryRain')){
+  var canvas=document.createElement('canvas');
+  canvas.id='binaryRain';
+  panel.prepend(canvas);
+  var ctx=canvas.getContext('2d'),cols=[],size=15;
+  function resize(){
+   canvas.width=panel.clientWidth;canvas.height=panel.clientHeight;
+   cols=[];
+   for(var i=0;i<canvas.width/size;i++)cols.push(Math.random()*canvas.height/size);
+  }
+  resize();addEventListener('resize',resize);
+  setInterval(function(){
+   if(!panel.classList.contains('open'))return;
+   ctx.fillStyle='rgba(1,10,18,0.12)';
+   ctx.fillRect(0,0,canvas.width,canvas.height);
+   ctx.fillStyle='#00e5ff';ctx.font=size+'px monospace';
+   for(var i=0;i<cols.length;i++){
+    ctx.fillText(Math.random()<0.5?'0':'1',i*size,cols[i]*size);
+    cols[i]+=0.55;
+    if(cols[i]*size>canvas.height&&Math.random()>0.975)cols[i]=0;
+   }
+  },55);
+ }
+})();
+</script>
 </body>
 </html>
