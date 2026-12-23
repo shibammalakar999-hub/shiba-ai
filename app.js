@@ -83,8 +83,8 @@ return {x:cx+rx*scale,y:cy+p.y*scale,z:rz};
 projected.sort((a,b)=>a.z-b.z);
 projected.forEach(p=>{
 const depth=(p.z+0.5);
-hx.fillStyle="rgba(120,230,255,"+(0.22+depth*0.62)+")";
-hx.beginPath();hx.arc(p.x,p.y,depth>0.72?1.55:1.05,0,7);hx.fill();
+hx.fillStyle="rgba(170,245,255,"+(0.45+depth*0.55)+")";
+hx.beginPath();hx.arc(p.x,p.y,depth>0.72?2.1:1.4,0,7);hx.fill();
 });
 hx.strokeStyle="rgba(0,225,255,0.95)";hx.lineWidth=2;
 hx.shadowColor="#00d5ff";hx.shadowBlur=16;
