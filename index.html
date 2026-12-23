@@ -387,5 +387,32 @@ background-size:36px 36px,36px 36px,100% 100%;color:#dff8ff}
  }
 })();
 </script>
+ <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&display=swap" rel="stylesheet">
+<style>
+.chatTitle{font-family:'Orbitron',sans-serif;font-size:30px;letter-spacing:6px}
+.chatSub,.chatHead button,#sendBtn{font-family:'Orbitron',sans-serif}
+.cubeLogo{display:inline-block;animation:cubeSpin 3.2s linear infinite;transform-style:preserve-3d}
+@keyframes cubeSpin{0%{transform:rotateY(0deg) rotateX(12deg)}100%{transform:rotateY(360deg) rotateX(12deg)}}
+#drawer{z-index:9500!important}
+</style>
+<script>
+(function(){
+ var title=document.querySelector('.chatTitle');
+ if(title)title.innerHTML='SHIBA <span>AI</span>';
+ var cube=document.querySelector('.cubeLogo');
+ if(cube)cube.textContent='⬡';
+ var line=document.querySelector('.binaryLine');
+ if(line){
+  setInterval(function(){
+   var s='';
+   for(var g=0;g<8;g++){
+    for(var i=0;i<8;i++)s+=Math.random()<0.5?'0':'1';
+    s+=' ';
+   }
+   line.textContent=s.trim();
+  },140);
+ }
+})();
+</script>
 </body>
 </html>
