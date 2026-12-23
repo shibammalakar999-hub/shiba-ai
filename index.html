@@ -541,51 +541,65 @@ button:active{transform:scale(.96)}
  }
 })();
 </script>
- <style>
-.smooth-card{background:rgba(0,35,75,.45)!important}
-.ai-chip{display:flex;align-items:center;gap:12px;margin-top:18px}
-.ai-chip .chip{width:64px;height:64px;border-radius:16px;background:radial-gradient(circle at 50% 50%,#00e5ff 0,#0077ff 45%,#001a3d 75%);box-shadow:0 0 22px #00cfff,0 0 55px rgba(0,170,255,.55),inset 0 0 18px rgba(255,255,255,.45);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;letter-spacing:2px;animation:chipPulse 2s ease-in-out infinite;position:relative}
-.ai-chip .chip:before,.ai-chip .chip:after{content:"";position:absolute;inset:-10px;border:2px dashed rgba(0,220,255,.55);border-radius:20px;animation:chipSpin 9s linear infinite}
-.ai-chip .chip:after{inset:-18px;border-style:dotted;animation-direction:reverse}
-.ai-chip b{color:#bdf3ff;letter-spacing:3px;font-size:13px;text-shadow:0 0 12px #00cfff}
-.ai-chip small{display:block;color:#6fd8ff;letter-spacing:2px;margin-top:4px}
+<!-- SHIBA PATCH START -->
+<style>
+.ai-chip{display:flex;align-items:center;gap:12px;margin-top:16px}
+.ai-chip .chip{width:58px;height:58px;flex:0 0 58px;border-radius:15px;background:radial-gradient(circle,#00e5ff,#0077ff 50%,#001a3d 78%);box-shadow:0 0 20px #00cfff,0 0 48px rgba(0,170,255,.55),inset 0 0 16px rgba(255,255,255,.45);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;letter-spacing:2px;animation:chipPulse 2s ease-in-out infinite}
+.ai-chip b{color:#bdf3ff;letter-spacing:3px;font-size:12px;text-shadow:0 0 12px #00cfff}
+.ai-chip small{display:block;color:#6fd8ff;letter-spacing:2px;margin-top:4px;font-size:10px}
 @keyframes chipPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
-@keyframes chipSpin{to{transform:rotate(360deg)}}
-.fab-glow{box-shadow:0 0 25px #00cfff,0 0 70px rgba(0,170,255,.75),inset 0 2px 10px rgba(255,255,255,.6)!important;background:radial-gradient(circle at 35% 30%,#aef4ff,#00b7ff 45%,#0057ff)!important;animation:chipPulse 2.2s ease-in-out infinite}
+.cal-icon{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(160deg,#fff,#dbeeff);border-radius:14px;padding:7px 12px;box-shadow:0 6px 18px rgba(0,170,255,.35);color:#06324f;font-weight:800;line-height:1}
+.cal-icon .d{font-size:26px}
+.cal-icon .my{font-size:11px;letter-spacing:1px;text-align:left;color:#c62828}
+.cal-icon .my span{display:block;color:#06324f;margin-top:3px}
+.fab-glow{box-shadow:0 0 25px #00cfff,0 0 70px rgba(0,170,255,.75)!important;animation:chipPulse 2.2s ease-in-out infinite}
 </style>
 <script>
 (function(){
- /* MEMORY 0, SYSTEM READY, bar soriye AI chip */
  document.querySelectorAll('body *').forEach(function(el){
-   var t=el.textContent.trim();
-   if(el.children.length===0 && (/^MEMORY\b/i.test(t)||/^SYSTEM READY/i.test(t))){
-     if(/^MEMORY/i.test(t)){
-       var chip=document.createElement('div');
-       chip.className='ai-chip';
-       chip.innerHTML='<div class="chip">AI</div><div><b>AI CORE</b><small>NEURAL LINK ACTIVE</small></div>';
-       el.parentElement.insertBefore(chip,el);
-     }
-     el.style.display='none';
-     var bar=el.nextElementSibling;
-     if(bar && bar.getBoundingClientRect().height<12)bar.style.display='none';
-   }
-   /* My Files theke CHATS card puro remove */
-   if(el.children.length===0 && /^\d+\s*chats$/i.test(t)){
-     var card=el;
-     while(card.parentElement && card.getBoundingClientRect().height<120)card=card.parentElement;
-     card.style.display='none';
-   }
+  var t=el.textContent.trim();
+  if(el.children.length)return;
+  /* Active, MEMORY, SYSTEM READY hide + chip */
+  if(/^Active\b/i.test(t)||/^SYSTEM READY/i.test(t))el.style.display='none';
+  if(/^MEMORY\b/i.test(t)){
+    var chip=document.createElement('div');chip.className='ai-chip';
+    chip.innerHTML='<div class="chip">AI</div><div><b>AI CORE</b><small>NEURAL LINK ACTIVE</small></div>';
+    el.parentElement.insertBefore(chip,el);el.style.display='none';
+    var bar=el.nextElementSibling;
+    if(bar&&bar.getBoundingClientRect().height<12)bar.style.display='none';
+  }
+  /* sudhu CHATS card remove, baki sob jemon chilo */
+  if(/^\d+\s*chats$/i.test(t)){
+    var card=el;
+    while(card.parentElement&&card.parentElement.children.length<3)card=card.parentElement;
+    card.style.display='none';
+  }
+  /* greeting */
+  if(/Good (Morning|Noon|Afternoon|Evening|Night)/i.test(t)){
+    var h=new Date().getHours(),g=h<5?'Good Night':h<12?'Good Morning':h<13?'Good Noon':h<17?'Good Afternoon':h<20?'Good Evening':'Good Night';
+    el.textContent=t.replace(/Good (Morning|Noon|Afternoon|Evening|Night)/i,g);
+  }
+  /* calendar date */
+  if(t.indexOf('📅')>-1){
+    var n=new Date();
+    el.innerHTML='<span class="cal-icon"><span class="d">'+n.getDate()+'</span><span class="my">'+n.toLocaleString('en',{month:'short'}).toUpperCase()+'<span>'+n.getFullYear()+'</span></span></span>';
+  }
  });
- /* niche dan diker chat button: cartoon emoji bodle glowing icon */
+ /* chat button glow, icon bodlabe na */
  document.querySelectorAll('body *').forEach(function(el){
-   var r=el.getBoundingClientRect();
-   if(r.width>45&&r.width<110&&r.height>45&&r.height<110&&r.right>innerWidth-40&&r.bottom>innerHeight-160&&r.top>innerHeight/2){
-     el.classList.add('fab-glow');
-     if(el.textContent.indexOf('💬')>-1||el.textContent.trim()==='')
-       el.innerHTML='<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="filter:drop-shadow(0 0 6px #fff)"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5z"/><circle cx="8.5" cy="11.5" r="1" fill="#fff"/><circle cx="12.5" cy="11.5" r="1" fill="#fff"/><circle cx="16.5" cy="11.5" r="1" fill="#fff"/></svg>';
-   }
+  var r=el.getBoundingClientRect();
+  if(r.width>45&&r.width<110&&r.height>45&&r.height<110&&r.right>innerWidth-40&&r.bottom>innerHeight-160&&r.top>innerHeight/2)
+    el.classList.add('fab-glow');
  });
+ /* memory */
+ var chatBox=document.querySelector('#chat,#messages,.chat,.messages');
+ if(chatBox){
+  var saved=localStorage.getItem('shiba_memory_v1');
+  if(saved&&chatBox.textContent.trim().length<5)chatBox.innerHTML=saved;
+  new MutationObserver(function(){localStorage.setItem('shiba_memory_v1',chatBox.innerHTML);})
+   .observe(chatBox,{childList:true,subtree:true,characterData:true});
+ }
 })();
 </script>
-</body>
+<!-- SHIBA PATCH END --></body>
 </html>
