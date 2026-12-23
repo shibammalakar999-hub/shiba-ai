@@ -1,10 +1,16 @@
-#loader{position:fixed;inset:0;z-index:200;background:radial-gradient(circle at 50% 42%,#063a6e,#010814 72%);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .6s;font-family:'Rajdhani',Arial,sans-serif}
+#loader{position:fixed;inset:0;z-index:200;overflow:hidden;background:radial-gradient(circle at 50% 45%,#06457f 0%,#032653 42%,#010a1f 78%);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .7s;font-family:'Rajdhani',Arial,sans-serif}
 #loader.hide{opacity:0;pointer-events:none}
-.loadring{width:150px;height:150px;border-radius:50%;border:2px dashed rgba(0,225,255,.8);border-top-color:#fff;animation:loadspin 1.4s linear infinite;display:flex;align-items:center;justify-content:center;box-shadow:0 0 34px rgba(0,190,255,.65),inset 0 0 30px rgba(0,160,255,.35)}
-.loadring b{font-family:'Orbitron';font-size:24px;letter-spacing:3px;color:#aef1ff;animation:loadspinr 1.4s linear infinite;text-shadow:0 0 16px #00cfff}
+#loader::before{content:"";position:absolute;inset:-40%;background:linear-gradient(rgba(0,180,255,.14) 1px,transparent 1px),linear-gradient(90deg,rgba(0,180,255,.14) 1px,transparent 1px);background-size:44px 44px;transform:perspective(520px) rotateX(58deg) translateY(18%);animation:gridmove 3.2s linear infinite}
+@keyframes gridmove{to{background-position:0 44px,0 0}}
+#loader::after{content:"";position:absolute;left:6%;right:6%;top:9%;bottom:9%;border:2px solid rgba(0,205,255,.75);box-shadow:0 0 26px rgba(0,180,255,.75),inset 0 0 34px rgba(0,140,255,.35);clip-path:polygon(0 12%,18% 12%,24% 0,76% 0,82% 12%,100% 12%,100% 88%,82% 88%,76% 100%,24% 100%,18% 88%,0 88%);pointer-events:none}
+.loadring{position:relative;z-index:2;width:190px;height:190px;border-radius:50%;border:3px solid rgba(0,225,255,.95);box-shadow:0 0 38px rgba(0,200,255,.9),inset 0 0 42px rgba(0,160,255,.55);display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,rgba(0,150,230,.34),rgba(0,35,90,.2) 68%)}
+.loadring::before{content:"";position:absolute;inset:-22px;border-radius:50%;border:5px solid transparent;border-top-color:#00e5ff;border-right-color:rgba(0,150,255,.75);animation:loadspin 2.4s linear infinite;filter:drop-shadow(0 0 12px #00cfff)}
+.loadring::after{content:"";position:absolute;inset:-38px;border-radius:50%;border:2px dashed rgba(0,210,255,.65);animation:loadspinr 7s linear infinite}
+.loadring b{font-family:'Orbitron';font-size:54px;color:#eafcff;text-shadow:0 0 24px #00d5ff,0 0 52px #0077ff}
 @keyframes loadspin{to{transform:rotate(360deg)}}
 @keyframes loadspinr{to{transform:rotate(-360deg)}}
-#loader h1{font-family:'Orbitron';letter-spacing:8px;font-size:30px;margin:22px 0 6px;background:linear-gradient(180deg,#fff,#7fe9ff 55%,#0077ff);-webkit-background-clip:text;background-clip:text;color:transparent}
-.loadbar{width:min(300px,76vw);height:8px;border:1px solid #00cfff;background:rgba(0,40,90,.6);margin-top:16px;overflow:hidden}
-.loadbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#0077ff,#00e5ff,#fff);box-shadow:0 0 14px #00e5ff;transition:width .2s}
-#loadText{font-family:'Orbitron';font-size:10px;letter-spacing:3px;color:#8feaff;margin-top:12px}
+#loader h1{position:relative;z-index:2;font-family:'Orbitron';letter-spacing:10px;font-size:34px;margin:38px 0 4px;background:linear-gradient(180deg,#fff,#7fe9ff 55%,#0077ff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 16px rgba(0,200,255,.9))}
+.loadbar{position:relative;z-index:2;width:min(360px,78vw);height:22px;border:2px solid #00d5ff;background:rgba(0,25,65,.72);margin-top:22px;overflow:hidden;box-shadow:0 0 28px rgba(0,190,255,.95),inset 0 0 18px rgba(0,140,255,.6);transform:skewX(-12deg)}
+.loadbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#0057ff,#00cfff 55%,#c9fbff);box-shadow:0 0 24px #00e5ff;transition:width .12s linear}
+#loadText{position:relative;z-index:2;font-family:'Orbitron';font-size:11px;letter-spacing:4px;color:#aef1ff;margin-top:16px;text-shadow:0 0 12px #00bfff}
+@media(max-width:520px){.loadring{width:158px;height:158px}.loadring b{font-size:44px}#loader h1{font-size:27px;letter-spacing:7px}}
