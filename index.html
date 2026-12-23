@@ -6,374 +6,80 @@
 <meta name="theme-color" content="#010814">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Shiba AI</title>
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Rajdhani:wght@500;600&display=swap" rel="stylesheet">
-<style>
-*{box-sizing:border-box}
-html,body{overflow-x:hidden}
-body{font-family:'Rajdhani',Arial,sans-serif;background:radial-gradient(circle at 50% 18%,#063a6e 0%,#021a38 38%,#010814 75%);color:#dff4ff;margin:0;display:flex;flex-direction:column;height:100vh;height:100dvh}
-#bg{position:fixed;inset:0;z-index:0;pointer-events:none}
-body::after{content:"";position:fixed;left:0;right:0;height:110px;top:-110px;background:linear-gradient(transparent,rgba(0,200,255,.12),transparent);animation:scan 6s linear infinite;pointer-events:none;z-index:5}
-@keyframes scan{to{transform:translateY(125vh)}}
-header{position:relative;z-index:2;padding:12px 12px 8px;text-align:center;background:linear-gradient(180deg,rgba(0,45,100,.35),rgba(0,25,65,.12));backdrop-filter:blur(10px);border-bottom:1px solid rgba(0,210,255,.7);box-shadow:0 0 30px rgba(0,160,255,.5)}
-#menuBtn{position:absolute;left:12px;top:12px;z-index:20}
-.panel{position:absolute;top:12px;font-family:'Orbitron';font-size:9px;letter-spacing:2px;color:#7fe6ff;text-align:left;line-height:1.9;padding:8px 10px;border:1px solid rgba(0,210,255,.5);background:rgba(0,35,80,.35);clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
-.panel.r{right:12px;text-align:right}.panel.l{left:74px}
-.panel .bar{height:3px;background:rgba(0,180,255,.25);margin-top:4px;overflow:hidden}
-.panel .bar i{display:block;height:100%;width:70%;background:#00e5ff;box-shadow:0 0 8px #00e5ff;animation:load 2.4s ease-in-out infinite alternate}
-@keyframes load{from{width:35%}to{width:92%}}
-.corewrap{width:150px;height:150px;margin:2px auto 0;position:relative}
-.octa{position:absolute;inset:14px;background:linear-gradient(135deg,rgba(0,190,255,.35),rgba(0,70,170,.2));clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%);animation:octapulse 2s ease-in-out infinite}
-.octa2{position:absolute;inset:24px;background:rgba(1,16,40,.72);clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%)}
-@keyframes octapulse{0%,100%{filter:drop-shadow(0 0 8px rgba(0,210,255,.8))}50%{filter:drop-shadow(0 0 22px rgba(0,230,255,1))}}
-.hudring{position:absolute;inset:0;border-radius:50%;border:2px dashed rgba(0,225,255,.75);animation:spin 14s linear infinite}
-.hudring2{position:absolute;inset:6px;border-radius:50%;border:1px solid transparent;border-top-color:#00e5ff;border-bottom-color:#0077ff;box-shadow:0 0 18px rgba(0,190,255,.7);animation:spinr 5s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-@keyframes spinr{to{transform:rotate(-360deg)}}
-.cube{width:46px;height:46px;position:absolute;left:50%;top:50%;margin:-23px 0 0 -23px;transform-style:preserve-3d;animation:cubespin 8s linear infinite}
-@keyframes cubespin{from{transform:rotateX(-22deg) rotateY(0deg)}to{transform:rotateX(-22deg) rotateY(360deg)}}
-.face{position:absolute;inset:0;border:1.5px solid rgba(140,240,255,.95);background:linear-gradient(rgba(0,220,255,.4) 1px,transparent 1px),linear-gradient(90deg,rgba(0,220,255,.4) 1px,transparent 1px),radial-gradient(circle,rgba(190,250,255,.85),rgba(0,140,255,.45) 65%);background-size:8px 8px,8px 8px,100% 100%;box-shadow:inset 0 0 16px rgba(0,225,255,.95),0 0 16px rgba(0,200,255,.8)}
-.f1{transform:rotateY(0deg) translateZ(23px)}.f2{transform:rotateY(90deg) translateZ(23px)}
-.f3{transform:rotateY(180deg) translateZ(23px)}.f4{transform:rotateY(-90deg) translateZ(23px)}
-.f5{transform:rotateX(90deg) translateZ(23px)}.f6{transform:rotateX(-90deg) translateZ(23px)}
-.cubeglow{position:absolute;left:50%;bottom:4px;width:110px;height:20px;margin-left:-55px;border-radius:50%;background:radial-gradient(ellipse,rgba(0,225,255,.9),transparent 70%);filter:blur(5px);animation:pulse 1.8s ease-in-out infinite}
-@keyframes pulse{0%,100%{transform:scale(1);opacity:.75}50%{transform:scale(1.2);opacity:1}}
-h1{font-family:'Orbitron';margin:2px 0 2px;font-size:30px;font-weight:800;letter-spacing:8px;background:linear-gradient(180deg,#fff,#7fe9ff 55%,#0077ff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 14px rgba(0,200,255,.9))}
-.status{font-family:'Orbitron';font-size:10px;letter-spacing:4px;color:#8feaff}
-.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#00ffcc;box-shadow:0 0 10px #00ffcc;margin-right:7px;animation:blink 1.2s infinite}
-@keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
-.binary{font-family:'Orbitron';font-size:9px;letter-spacing:3px;color:rgba(110,220,255,.65);margin-top:6px;white-space:nowrap;overflow:hidden}
-.eq{display:flex;gap:3px;justify-content:center;align-items:flex-end;height:16px;margin-top:6px}
-.eq i{width:4px;background:#00d5ff;box-shadow:0 0 8px #00d5ff;animation:eq .7s ease-in-out infinite alternate}
-.eq i:nth-child(2){animation-delay:.1s}.eq i:nth-child(3){animation-delay:.2s}.eq i:nth-child(4){animation-delay:.3s}.eq i:nth-child(5){animation-delay:.4s}.eq i:nth-child(6){animation-delay:.25s}.eq i:nth-child(7){animation-delay:.15s}
-@keyframes eq{from{height:4px}to{height:16px}}
-#sidebar{position:fixed;left:0;top:0;bottom:0;width:280px;max-width:82vw;z-index:50;background:rgba(0,18,45,.94);backdrop-filter:blur(16px);border-right:1px solid #00cfff;box-shadow:0 0 34px rgba(0,170,255,.65);transform:translateX(-105%);transition:transform .3s ease;padding:16px;display:flex;flex-direction:column}
-#sidebar.open{transform:translateX(0)}
-#sidebar h2{font-family:'Orbitron';font-size:14px;letter-spacing:3px;color:#8feaff;margin:4px 0 14px}
-#chatList{flex:1;overflow-y:auto}
-.chatItem{padding:11px 12px;margin:7px 0;border:1px solid rgba(0,200,255,.45);background:rgba(0,70,140,.25);cursor:pointer;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
-.chatItem.active{border-color:#00e5ff;box-shadow:0 0 14px rgba(0,190,255,.7);background:rgba(0,120,220,.4)}
-.sideBtn{width:100%;margin-top:8px;font-size:11px;padding:11px 6px}
-#chat{position:relative;z-index:2;flex:1;overflow-y:auto;overflow-x:hidden;padding:16px;width:100%;max-width:920px;margin:0 auto;display:flex;flex-direction:column}
-.row{display:flex;flex-direction:column;margin:7px 0;animation:enter .35s ease}
-@keyframes enter{from{opacity:0;transform:translateY(10px)}}
-.row.me{align-items:flex-end}.row.ai{align-items:flex-start}
-.name{font-family:'Orbitron';font-size:9px;letter-spacing:3px;margin:0 4px 4px;color:#7fdcff}
-.row.me .name{color:#bfe9ff}
-.time{font-size:11px;color:#6fb9d8;margin:3px 5px 0;font-weight:600}
-.msg{width:fit-content;max-width:85%;padding:12px 15px;font-size:17px;font-weight:600;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;line-height:1.5;backdrop-filter:blur(12px);clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
-.row.ai .msg{background:linear-gradient(135deg,rgba(0,80,160,.42),rgba(0,35,90,.3));border:1px solid rgba(0,210,255,.85);box-shadow:0 0 18px rgba(0,165,255,.5),inset 3px 0 0 #00e5ff}
-.row.me .msg{background:linear-gradient(135deg,rgba(0,160,255,.6),rgba(0,85,225,.5));border:1px solid #9feaff;box-shadow:0 0 22px rgba(0,170,255,.8),inset -3px 0 0 #fff}
-#box{position:relative;z-index:2;display:flex;gap:8px;padding:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom));width:100%;max-width:920px;margin:0 auto;background:rgba(0,35,80,.45);backdrop-filter:blur(12px);border-top:1px solid rgba(0,200,255,.55)}
-input{flex:1;min-width:0;padding:13px;border-radius:4px;border:1px solid #00cfff;background:rgba(0,20,50,.75);color:#fff;font-size:16px;outline:none;box-shadow:0 0 16px rgba(0,190,255,.65);font-family:'Rajdhani';font-weight:600}
-button{font-family:'Orbitron';letter-spacing:2px;padding:12px 18px;border:1px solid #00e5ff;border-radius:4px;background:linear-gradient(180deg,rgba(0,150,255,.65),rgba(0,70,180,.65));color:#fff;font-size:13px;cursor:pointer;box-shadow:0 0 18px rgba(0,180,255,.85)}
-#newChat{width:100%;margin-bottom:12px}
-@media(max-width:700px){.panel{display:none}.corewrap{width:118px;height:118px}h1{font-size:23px;letter-spacing:6px}#chat{padding:12px}.msg{max-width:88%;font-size:16px}}
-</style>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="loader.css">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-<canvas id="bg"></canvas>
-<div id="sidebar">
+<div id="loader">
+<div class="loadring"><b>S</b></div>
+<h1>SHIBA AI</h1>
+<div class="loadbar"><i id="loadFill"></i></div>
+<div id="loadText">SYSTEM LOADING 0%</div>
+</div>
+<main id="home">
+<div class="topbar">
+<div class="logo">SHIBA AI</div>
+<div class="online"><span class="dot"></span>SYSTEM ONLINE</div>
+</div>
+<section class="hero">
+<div class="profile">
+<div id="photoWrap" onclick="document.getElementById('photoInput').click()">TAP TO ADD PHOTO</div>
+<input type="file" id="photoInput" accept="image/*" style="display:none" onchange="setPhoto(event)">
+<h2>SHIBAM</h2>
+<p id="greeting">Welcome back, Shibam sir.</p>
+<p>Nabadwip, Nadia</p>
+<div class="stat">MEMORY <span id="memcount">0</span><div class="bar"><i></i></div>NEURAL LINK ACTIVE</div>
+</div>
+<div id="holoBox">
+<canvas id="holo"></canvas>
+<div class="holoLabel">SHIBAM • 360 SCAN</div>
+</div>
+</section>
+<div class="sectionTitle">MY FILES</div>
+<section class="folders">
+<div class="folder" onclick="openNotes()"><div class="icon">🗒️</div><div class="fname">NOTES</div><div class="fsub" id="noteCount">0 notes</div></div>
+<div class="folder" onclick="openChat()"><div class="icon">💬</div><div class="fname">CHATS</div><div class="fsub" id="chatCount">0 chats</div></div>
+<div class="folder" onclick="comingSoon('Calendar')"><div class="icon">📅</div><div class="fname">CALENDAR</div><div class="fsub">Plugin soon</div></div>
+<div class="folder" onclick="comingSoon('Drive')"><div class="icon">📁</div><div class="fname">DRIVE</div><div class="fsub">Plugin soon</div></div>
+<div class="folder" onclick="comingSoon('Classroom')"><div class="icon">🎓</div><div class="fname">CLASSROOM</div><div class="fsub">Plugin soon</div></div>
+<div class="folder" onclick="comingSoon('Gmail')"><div class="icon">✉️</div><div class="fname">GMAIL</div><div class="fsub">Plugin soon</div></div>
+</section>
+</main>
+<button id="chatFab" onclick="openChat()">💬</button>
+<div id="drawer">
 <h2>CHAT HISTORY</h2>
-<button id="newChat" onclick="newChat()">+ NEW CHAT</button>
+<button class="sideBtn" onclick="newChat()">+ NEW CHAT</button>
 <div id="chatList"></div>
 <button class="sideBtn" onclick="exportBackup()">⬇ EXPORT BACKUP</button>
 <button class="sideBtn" onclick="document.getElementById('importFile').click()">⬆ IMPORT BACKUP</button>
 <input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importBackup(event)">
 </div>
-<header>
-<button id="menuBtn" onclick="toggleSidebar()">☰</button>
-<div class="panel l">CORE 98%<br>NEURAL LINK<div class="bar"><i></i></div></div>
-<div class="panel r">SYS v3.5<br><span id="memcount">MEMORY 0</span><div class="bar"><i></i></div></div>
-<div class="corewrap">
-<div class="hudring"></div><div class="hudring2"></div>
-<div class="octa"></div><div class="octa2"></div>
-<div class="cube">
-<div class="face f1"></div><div class="face f2"></div><div class="face f3"></div>
-<div class="face f4"></div><div class="face f5"></div><div class="face f6"></div>
+<section id="chatPanel">
+<div class="chatHead">
+<button onclick="document.getElementById('drawer').classList.toggle('open')">☰</button>
+<div class="title">SHIBA</div>
+<button onclick="closeChat()">✕</button>
 </div>
-<div class="cubeglow"></div>
-</div>
-<h1>SHIBA AI</h1>
-<div class="status"><span class="dot"></span>SYSTEM ONLINE • ANALYZING</div>
-<div class="binary" id="binary">01010011 01001000 01001001 01000010 01000001</div>
-<div class="eq"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-</header>
-<div id="chat" onclick="closeSidebar()"></div>
+<div id="chat"></div>
 <div id="box">
 <input id="text" placeholder="Message Shiba..." autocomplete="off" onkeydown="if(event.key==='Enter')send()">
-<button onclick="send()">SEND</button>
+<button id="sendBtn" onclick="send()">SEND</button>
 </div>
-<script>
-const bg=document.getElementById("bg"),x=bg.getContext("2d");
-let W,H,parts=[],traces=[],cols=[],tick=0;
-function resizeBg(){
-W=bg.width=innerWidth;H=bg.height=innerHeight;
-parts=Array.from({length:55},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.9+0.4,s:Math.random()*0.35+0.08}));
-traces=[];
-for(let i=0;i<26;i++){
-const cx=W/2,cy=H*0.2,a=Math.random()*Math.PI*2,d=90+Math.random()*Math.max(W,H)*0.55;
-traces.push({x1:cx,y1:cy,xm:cx+Math.cos(a)*d,y2:cy+Math.sin(a)*d*0.7,p:Math.random(),sp:0.003+Math.random()*0.006});
-}
-cols=[];
-for(let i=0;i<Math.floor(W/46);i++)cols.push({x:i*46+10,y:Math.random()*H,s:0.6+Math.random()*1.1});
-}
-resizeBg();addEventListener("resize",resizeBg);
-function drawBg(){
-tick+=0.016;x.clearRect(0,0,W,H);x.font="13px monospace";
-cols.forEach(c=>{
-c.y+=c.s;if(c.y>H+120)c.y=-120;
-for(let j=0;j<9;j++){
-x.fillStyle="rgba(0,190,255,"+(0.16-j*0.016)+")";
-x.fillText(Math.random()>0.5?"1":"0",c.x,c.y-j*17);
-}
-});
-traces.forEach(t=>{
-x.strokeStyle="rgba(0,175,255,0.20)";x.lineWidth=1;x.beginPath();
-x.moveTo(t.x1,t.y1);x.lineTo(t.xm,t.y1);x.lineTo(t.xm,t.y2);x.stroke();
-x.fillStyle="rgba(0,220,255,0.55)";x.beginPath();x.arc(t.xm,t.y2,2.2,0,7);x.fill();
-t.p+=t.sp;if(t.p>1)t.p=0;
-let px,py;
-if(t.p<0.6){px=t.x1+(t.xm-t.x1)*(t.p/0.6);py=t.y1;}
-else{px=t.xm;py=t.y1+(t.y2-t.y1)*((t.p-0.6)/0.4);}
-x.fillStyle="rgba(170,245,255,0.95)";x.shadowColor="#00d5ff";x.shadowBlur=12;
-x.beginPath();x.arc(px,py,2.4,0,7);x.fill();x.shadowBlur=0;
-});
-for(let layer=0;layer<3;layer++){
-for(let i=0;i<=70;i++){
-const px=(W/70)*i;
-const py=H-46-layer*26+Math.sin(i*0.32+tick*(1.1+layer*0.35)+layer*1.7)*(13+layer*6);
-x.fillStyle="rgba(90,215,255,"+(0.75-layer*0.2)+")";
-x.beginPath();x.arc(px,py,1.5,0,7);x.fill();
-}
-}
-parts.forEach(p=>{
-p.y-=p.s;if(p.y<-4){p.y=H+4;p.x=Math.random()*W;}
-x.fillStyle="rgba(140,230,255,0.8)";
-x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill();
-});
-requestAnimationFrame(drawBg);
-}
-drawBg();
-setInterval(()=>{
-let s="";for(let i=0;i<44;i++)s+=Math.random()>0.5?"1":"0";
-document.getElementById("binary").textContent=s;
-},900);
-let key=localStorage.getItem("shiba_key");
-if(!key){key=prompt("Paste your Gemini API key:");if(key)localStorage.setItem("shiba_key",key.trim());}
-let memory=JSON.parse(localStorage.getItem("shiba_memory")||"[]");
-let chats=JSON.parse(localStorage.getItem("shiba_chats")||"[]");
-let currentId=localStorage.getItem("shiba_current")||null;
-chats=chats.filter(c=>c.msgs&&c.msgs.length>0);
-const chat=document.getElementById("chat");
-function stamp(){
-return new Date().toLocaleString("en-IN",{day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit",hour12:true,timeZone:"Asia/Kolkata"});
-}
-function current(){return chats.find(c=>c.id===currentId);}
-function save(){
-localStorage.setItem("shiba_memory",JSON.stringify(memory.slice(-100)));
-localStorage.setItem("shiba_chats",JSON.stringify(chats.slice(0,50)));
-localStorage.setItem("shiba_current",currentId||"");
-document.getElementById("memcount").textContent="MEMORY "+memory.length;
-renderList();
-}
-function renderList(){
-const list=document.getElementById("chatList");list.innerHTML="";
-chats.forEach(c=>{
-const d=document.createElement("div");
-d.className="chatItem"+(c.id===currentId?" active":"");
-d.textContent=c.title||"New chat";
-d.onclick=()=>{currentId=c.id;save();showChat();closeSidebar();};
-list.appendChild(d);
-});
-}
-function toggleSidebar(){document.getElementById("sidebar").classList.toggle("open");}
-function closeSidebar(){document.getElementById("sidebar").classList.remove("open");}
-function exportBackup(){
-const data={app:"Shiba AI",exportedAt:stamp(),memory:memory,chats:chats,currentId:currentId};
-const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
-const a=document.createElement("a");
-a.href=URL.createObjectURL(blob);a.download="shiba-backup.json";a.click();
-URL.revokeObjectURL(a.href);
-alert("Backup downloaded, Shibam sir! Keep this file safe.");
-}
-function importBackup(event){
-const file=event.target.files[0];if(!file)return;
-const reader=new FileReader();
-reader.onload=function(){
-try{
-const data=JSON.parse(reader.result);
-if(!Array.isArray(data.memory)||!Array.isArray(data.chats))throw new Error("bad file");
-if(!confirm("Import this backup? Current memory and chats on this device will be replaced."))return;
-memory=data.memory;chats=data.chats.filter(c=>c.msgs&&c.msgs.length>0);
-currentId=data.currentId||(chats[0]&&chats[0].id)||null;
-if(chats.length===0){newChat();}else{save();showChat();}
-closeSidebar();
-alert("Backup imported! Shiba remembers everything again, Shibam sir.");
-}catch(e){alert("This is not a valid Shiba backup file.");}
-event.target.value="";
-};
-reader.readAsText(file);
-}
-function add(text,cls,time){
-const row=document.createElement("div");row.className="row "+cls;
-const name=document.createElement("div");name.className="name";name.textContent=cls==="me"?"SHIBAM SIR":"SHIBA";
-const d=document.createElement("div");d.className="msg";d.textContent=text;
-row.appendChild(name);row.appendChild(d);
-if(time){const t=document.createElement("div");t.className="time";t.textContent=time;row.appendChild(t);}
-chat.appendChild(row);chat.scrollTop=chat.scrollHeight;return d;
-}
-function showChat(){
-chat.innerHTML="";
-const c=current();
-if(!c||c.msgs.length===0){add("Hello Shibam sir, myself Shiba. How can I help you today?","ai");return;}
-c.msgs.forEach(h=>add(h.parts[0].text,h.role==="user"?"me":"ai",h.time));
-}
-function newChat(){
-const empty=chats.find(c=>c.msgs.length===0);
-if(empty){currentId=empty.id;save();showChat();closeSidebar();return;}
-const c={id:Date.now().toString(),title:"New chat",msgs:[]};
-chats.unshift(c);currentId=c.id;save();showChat();closeSidebar();
-}
-function searchOldChats(question){
-const stop=["what","when","where","which","told","first","about","that","this","amar","kobe","kokhon","bolechilam","mone","ache","remember","did","you","your","the","and","for","mine","name"];
-const syn={father:["father","baba","nirmal"],baba:["baba","father","nirmal"],mother:["mother","ma","maa"],birthday:["birthday","jonmo"],school:["school","iskul"],home:["home","bari","nabadwip","nadia"],live:["live","thaki","nabadwip","nadia"]};
-let words=question.toLowerCase().replace(/[^a-z0-9 ]/g," ").split(" ").filter(w=>w.length>2&&!stop.includes(w));
-words.forEach(w=>{if(syn[w])words=words.concat(syn[w]);});
-if(words.length===0)return "";
-const scored=[];
-chats.forEach(c=>{
-c.msgs.forEach((h,i)=>{
-if(c.id===currentId&&i===c.msgs.length-1)return;
-const t=h.parts[0].text;const low=t.toLowerCase();
-if(low.startsWith("error:"))return;
-let score=0;
-words.forEach(w=>{if(low.includes(w))score++;});
-if(score>0)scored.push({score:score,line:"["+(h.time||"time not recorded")+"] "+(h.role==="user"?"Shibam":"Shiba")+": "+t.slice(0,220)});
-});
-});
-scored.sort((a,b)=>b.score-a.score);
-return scored.slice(0,6).map(s=>s.line).join("\n");
-}
-function cleanContents(c){
-const out=[];
-c.msgs.slice(-10).forEach(h=>{
-const t=(h.parts[0].text||"").trim();
-if(!t||t.startsWith("Error:"))return;
-if(out.length===0&&h.role==="model")return;
-if(out.length&&out[out.length-1].role===h.role){
-out[out.length-1].parts[0].text+="\n"+t;
-}else{
-out.push({role:h.role,parts:[{text:t}]});
-}
-});
-while(out.length&&out[0].role==="model")out.shift();
-return out;
-}
-if(chats.length===0){newChat();}else{if(!current())currentId=chats[0].id;save();showChat();}
-async function callShiba(sys,c,box){
-const payload={
-systemInstruction:{parts:[{text:sys}]},
-contents:cleanContents(c)
-};
-const url="https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:streamGenerateContent?alt=sse&key="+key;
-const res=await fetch(url,{
-method:"POST",
-headers:{"Content-Type":"application/json"},
-body:JSON.stringify(payload)
-});
-if(!res.ok){
-const errText=await res.text();
-throw new Error("API "+res.status+": "+errText.slice(0,220));
-}
-const reader=res.body.getReader();
-const decoder=new TextDecoder();
-let buffer="",full="";
-while(true){
-const part=await reader.read();
-if(part.done)break;
-buffer+=decoder.decode(part.value,{stream:true});
-const lines=buffer.split("\n");
-buffer=lines.pop();
-for(const line of lines){
-if(!line.startsWith("data:"))continue;
-try{
-const data=JSON.parse(line.slice(5));
-if(data.error)throw new Error(data.error.message||"API error");
-const partsArr=data.candidates&&data.candidates[0]&&data.candidates[0].content?data.candidates[0].content.parts:[];
-let t="";
-partsArr.forEach(p=>{if(p.text)t+=p.text;});
-if(t){
-full+=t;
-box.textContent=full.split("MEMORY:")[0].trim();
-chat.scrollTop=chat.scrollHeight;
-}
-}catch(e){
-if(e.message&&e.message.indexOf("JSON")===-1)throw e;
-}
-}
-}
-return full;
-}
-async function send(){
-const input=document.getElementById("text");
-const text=input.value.trim();if(!text)return;
-if(!current())newChat();
-const c=current();const myTime=stamp();
-input.value="";add(text,"me",myTime);
-if(c.msgs.length===0)c.title=text.slice(0,40);
-c.msgs.push({role:"user",parts:[{text:text}],time:myTime});save();
-const box=add("Analyzing...","ai");
-const now=new Date().toLocaleString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric",hour:"numeric",minute:"2-digit",hour12:true,timeZone:"Asia/Kolkata"});
-const old=searchOldChats(text);
-let sys="You are Shiba, a smart, friendly and highly accurate AI assistant. ";
-sys+="The user name is Shibam, address him respectfully as Shibam sir sometimes. ";
-sys+="He lives in Nabadwip, Nadia, West Bengal, India. Never say he lives in Siliguri. ";
-sys+="Current date and time in India: "+now+". Use this only when he asks the date or time. ";
-sys+="MEMORY RECORDS ABOUT SHIBAM, WITH THE TIME EACH WAS LEARNED: "+(memory.length?memory.join(" | "):"Nothing yet.")+" ";
-sys+="BEST MATCHING OLDER MESSAGES, WITH RECORDED TIMES: "+(old||"No matching older messages.")+" ";
-sys+="HOW TO ANALYSE BEFORE ANSWERING, silently: ";
-sys+="1) Work out what Shibam really means, even if his English or Roman Bangla is broken, short, misspelled or in wrong word order. ";
-sys+="Examples: father name of mine means What is my father name. what do you know till about me means What do you know about me so far. india capital means What is the capital of India. amar baba naam kobe bollam means When did I tell you my father name. ";
-sys+="2) If the question is about Shibam or past conversations, search the memory records and matching older messages above and use ONLY those. ";
-sys+="3) Cross-check: if records conflict, the newest correction wins. ";
-sys+="4) Answer directly first, then a short explanation only if useful. ";
-sys+="ACCURACY RULES, MOST IMPORTANT: Never invent a fact, date, time, name or number. ";
-sys+="For past conversations quote the exact recorded date and time; if there is no record, clearly say you have no record of that instead of guessing. ";
-sys+="For general knowledge, if you are not sure, say you are not fully sure rather than presenting a guess as fact. ";
-sys+="Check numbers, dates and spellings carefully before answering. ";
-sys+="If he asks what you know about him, list every memory record clearly, without learned times unless he asks when. ";
-sys+="NATURAL BEHAVIOUR: Talk like a real person. Never mention dates, times, records or memory unless he asks about the past or what you remember. ";
-sys+="If his latest message tells a new personal fact NOT in the memory records, you are hearing it for the FIRST time: react naturally. Never say you already knew it. ";
-sys+="If he corrects something, apologise briefly and accept it. ";
-sys+="MEMORY RULE: If his latest message reveals a new or corrected personal fact, preference, routine, plan, relationship, school or work detail, add one final line exactly: MEMORY: the fact in short English. ";
-sys+="LANGUAGE: Reply in the same language and script as his latest message. English means English, Roman Bangla means Roman Bangla, Bengali script means Bengali script. ";
-sys+="Keep replies short, clear and correct, unless he asks for details or a list.";
-try{
-let full=await callShiba(sys,c,box);
-if(!full.trim()){
-box.textContent="One moment, Shibam sir...";
-full=await callShiba(sys,c,box);
-}
-let clean=full;
-const m=full.match(/MEMORY:\s*(.+)/);
-if(m){
-const factText=m[1].trim();
-const low=factText.toLowerCase();
-memory=memory.filter(v=>{
-const vl=v.toLowerCase();
-if(low.includes("nabadwip")&&vl.includes("siliguri"))return false;
-if(low.includes("lives")&&vl.includes("lives"))return false;
-return !vl.startsWith(low);
-});
-memory.push(factText+" (learned on "+myTime+")");
-clean=full.split("MEMORY:")[0].trim();
-}
-if(!clean)clean="Sorry Shibam sir, the model sent an empty reply twice. Please send it once more.";
-box.textContent=clean;
-c.msgs.push({role:"model",parts:[{text:clean}],time:stamp()});save();
-}catch(e){box.textContent="Error: "+e.message;}
-chat.scrollTop=chat.scrollHeight;
-}
-</script>
+</section>
+<section id="notesPanel">
+<div class="chatHead">
+<div class="title">NOTES</div>
+<button onclick="document.getElementById('notesPanel').classList.remove('open')">✕</button>
+</div>
+<div id="notesList"></div>
+<div id="box">
+<input id="noteText" placeholder="Write a note..." autocomplete="off" onkeydown="if(event.key==='Enter')addNote()">
+<button id="sendBtn" onclick="addNote()">SAVE</button>
+</div>
+</section>
+<div id="toast"></div>
+<script src="loader.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
