@@ -34,8 +34,8 @@
   <div class="holoBox">
 <style>
 .holoBox{position:relative;overflow:hidden;perspective:700px}
-.holoImg{width:100%;height:92%;object-fit:cover;object-position:center 25%;display:block;mix-blend-mode:screen;clip-path:inset(0 0 11% 0);-webkit-mask-image:radial-gradient(ellipse 62% 88% at 50% 45%,black 55%,transparent 78%);mask-image:radial-gradient(ellipse 62% 88% at 50% 45%,black 55%,transparent 78%);animation:holoSpin 14s linear infinite}
-@keyframes holoSpin{0%{transform:scale(1.35) rotateY(0deg)}100%{transform:scale(1.35) rotateY(-360deg)}}
+.holoImg{width:100%;height:92%;object-fit:contain;display:block;mix-blend-mode:screen;animation:holoSpin 14s linear infinite}
+@keyframes holoSpin{0%{transform:scale(1.1) rotateY(0deg)}100%{transform:scale(1.1) rotateY(-360deg)}}
 .ring{position:absolute;left:50%;top:42%;border:2px solid rgba(0,229,255,.8);border-radius:50%;box-shadow:0 0 14px #00e5ff,inset 0 0 14px rgba(0,229,255,.5);pointer-events:none}
 .r1{width:85%;height:38%;margin:-19% 0 0 -42.5%;animation:ringA 6s linear infinite}
 .r2{width:95%;height:30%;margin:-15% 0 0 -47.5%;animation:ringB 9s linear infinite}
@@ -60,7 +60,7 @@
 .t3{top:52%;animation-delay:4s}.t4{top:70%;animation-delay:6s}
 @keyframes tagBlink{0%,18%,100%{opacity:0}4%,14%{opacity:1}}
 </style>
-<img class="holoImg" src="hologram.webp">
+<img class="holoImg" src="human.webp">
 <div class="ring r1"></div><div class="ring r2"></div><div class="ring r3"></div>
 <div class="tag tagL t1">SYSTEM</div>
 <div class="tag tagR t2">GMAIL</div>
