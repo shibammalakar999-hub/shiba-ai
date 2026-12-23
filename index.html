@@ -41,6 +41,7 @@ h1{font-family:'Orbitron';margin:8px 0 2px;font-size:30px;font-weight:800;letter
 #chatList{flex:1;overflow-y:auto}
 .chatItem{padding:11px 12px;margin:7px 0;border:1px solid rgba(0,200,255,.45);background:rgba(0,70,140,.25);cursor:pointer;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chatItem.active{border-color:#00e5ff;box-shadow:0 0 14px rgba(0,190,255,.7);background:rgba(0,120,220,.4)}
+.sideBtn{width:100%;margin-top:8px;font-size:11px;padding:11px 6px}
 #chat{flex:1;overflow-y:auto;overflow-x:hidden;padding:16px;width:100%;max-width:920px;margin:0 auto;display:flex;flex-direction:column}
 .row{display:flex;flex-direction:column;margin:7px 0;animation:enter .35s ease}
 @keyframes enter{from{opacity:0;transform:translateY(10px)}}
@@ -63,6 +64,9 @@ button{font-family:'Orbitron';letter-spacing:2px;padding:12px 18px;border:1px so
 <h2>CHAT HISTORY</h2>
 <button id="newChat" onclick="newChat()">+ NEW CHAT</button>
 <div id="chatList"></div>
+<button class="sideBtn" onclick="exportBackup()">⬇ EXPORT BACKUP</button>
+<button class="sideBtn" onclick="document.getElementById('importFile').click()">⬆ IMPORT BACKUP</button>
+<input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importBackup(event)">
 </div>
 <header>
 <button id="menuBtn" onclick="toggleSidebar()">☰</button>
@@ -106,6 +110,33 @@ list.appendChild(d);
 }
 function toggleSidebar(){document.getElementById("sidebar").classList.toggle("open");}
 function closeSidebar(){document.getElementById("sidebar").classList.remove("open");}
+function exportBackup(){
+const data={app:"Shiba AI",exportedAt:stamp(),memory:memory,chats:chats,currentId:currentId};
+const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+const a=document.createElement("a");
+a.href=URL.createObjectURL(blob);
+a.download="shiba-backup.json";
+a.click();
+URL.revokeObjectURL(a.href);
+alert("Backup downloaded, Shibam sir! Keep this file safe.");
+}
+function importBackup(event){
+const file=event.target.files[0];if(!file)return;
+const reader=new FileReader();
+reader.onload=function(){
+try{
+const data=JSON.parse(reader.result);
+if(!Array.isArray(data.memory)||!Array.isArray(data.chats))throw new Error("bad file");
+if(!confirm("Import this backup? Current memory and chats on this device will be replaced."))return;
+memory=data.memory;chats=data.chats;currentId=data.currentId||(chats[0]&&chats[0].id)||null;
+if(chats.length===0){newChat();}else{save();showChat();}
+closeSidebar();
+alert("Backup imported! Shiba remembers everything again, Shibam sir.");
+}catch(e){alert("This is not a valid Shiba backup file.");}
+event.target.value="";
+};
+reader.readAsText(file);
+}
 function add(text,cls,time){
 const row=document.createElement("div");row.className="row "+cls;
 const name=document.createElement("div");name.className="name";name.textContent=cls==="me"?"SHIBAM SIR":"SHIBA";
