@@ -424,5 +424,62 @@ if('serviceWorker' in navigator){
   navigator.serviceWorker.register('sw.js');
 }
 </script>
+ <style>
+/* smooth icons */
+button svg,.icon svg,svg{stroke-linecap:round;stroke-linejoin:round;shape-rendering:geometricPrecision}
+button,.file,.card,.item{transition:transform .25s ease,box-shadow .25s ease,background .25s ease}
+button:active,.file:active,.card:active{transform:scale(.96)}
+.file,.card{border-radius:18px}
+.file .icon,.card .icon,.icon{border-radius:16px;box-shadow:0 6px 18px rgba(0,170,255,.25),inset 0 1px 0 rgba(255,255,255,.25)}
+img{image-rendering:auto}
+</style>
+<script>
+(function(){
+ /* 1. My Files er Chats file hide */
+ document.querySelectorAll('#drawer *').forEach(function(el){
+   if(el.children.length===0 && el.textContent.trim()==='Chats'){
+     var box=el.closest('button,a,li,div');
+     while(box && box.parentElement && box.parentElement.id!=='drawer' && box.textContent.trim().length<30){
+       if(box.parentElement.querySelectorAll('*').length>8)break;
+       box=box.parentElement;
+     }
+     if(box)box.style.display='none';
+   }
+ });
+
+ /* 2. Time onujayi greeting */
+ function greeting(){
+   var h=new Date().getHours();
+   if(h>=5&&h<12)return'Good Morning';
+   if(h>=12&&h<13)return'Good Noon';
+   if(h>=13&&h<17)return'Good Afternoon';
+   if(h>=17&&h<20)return'Good Evening';
+   return'Good Night';
+ }
+ function setGreeting(){
+   var g=greeting();
+   document.querySelectorAll('body *').forEach(function(el){
+     if(el.children.length===0 && /Good (Morning|Noon|Afternoon|Evening|Night)/i.test(el.textContent)){
+       el.textContent=el.textContent.replace(/Good (Morning|Noon|Afternoon|Evening|Night)/i,g);
+     }
+   });
+ }
+ setGreeting();setInterval(setGreeting,60000);
+
+ /* 3. Calendar icon e correct date, month, year */
+ var now=new Date();
+ var day=String(now.getDate());
+ var month=now.toLocaleString('en',{month:'short'}).toUpperCase();
+ var year=String(now.getFullYear());
+ document.querySelectorAll('[class*="cal" i],[id*="cal" i]').forEach(function(el){
+   el.querySelectorAll('*').forEach(function(c){
+     var t=c.textContent.trim();
+     if(/^\d{1,2}$/.test(t)&&c.children.length===0)c.textContent=day;
+     else if(/^(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)$/i.test(t))c.textContent=month;
+     else if(/^20\d{2}$/.test(t))c.textContent=year;
+   });
+ });
+})();
+</script>
 </body>
 </html>
