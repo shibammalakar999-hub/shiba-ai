@@ -1,0 +1,10 @@
+#loader{position:fixed;inset:0;z-index:200;background:radial-gradient(circle at 50% 42%,#063a6e,#010814 72%);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .6s;font-family:'Rajdhani',Arial,sans-serif}
+#loader.hide{opacity:0;pointer-events:none}
+.loadring{width:150px;height:150px;border-radius:50%;border:2px dashed rgba(0,225,255,.8);border-top-color:#fff;animation:loadspin 1.4s linear infinite;display:flex;align-items:center;justify-content:center;box-shadow:0 0 34px rgba(0,190,255,.65),inset 0 0 30px rgba(0,160,255,.35)}
+.loadring b{font-family:'Orbitron';font-size:24px;letter-spacing:3px;color:#aef1ff;animation:loadspinr 1.4s linear infinite;text-shadow:0 0 16px #00cfff}
+@keyframes loadspin{to{transform:rotate(360deg)}}
+@keyframes loadspinr{to{transform:rotate(-360deg)}}
+#loader h1{font-family:'Orbitron';letter-spacing:8px;font-size:30px;margin:22px 0 6px;background:linear-gradient(180deg,#fff,#7fe9ff 55%,#0077ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.loadbar{width:min(300px,76vw);height:8px;border:1px solid #00cfff;background:rgba(0,40,90,.6);margin-top:16px;overflow:hidden}
+.loadbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#0077ff,#00e5ff,#fff);box-shadow:0 0 14px #00e5ff;transition:width .2s}
+#loadText{font-family:'Orbitron';font-size:10px;letter-spacing:3px;color:#8feaff;margin-top:12px}
