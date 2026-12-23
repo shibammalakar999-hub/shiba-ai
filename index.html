@@ -2,40 +2,70 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#010814">
+<meta name="mobile-web-app-capable" content="yes">
 <title>Shiba AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Rajdhani:wght@500;600&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
 html,body{overflow-x:hidden}
-body{font-family:'Segoe UI',Arial,sans-serif;background:#010814;color:#dff4ff;margin:0;display:flex;flex-direction:column;height:100vh;background-image:linear-gradient(rgba(0,170,255,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(0,170,255,.12) 1px,transparent 1px),radial-gradient(circle at 50% 30%,rgba(0,120,255,.35),transparent 55%);background-size:38px 38px,38px 38px,100% 100%;animation:gridmove 6s linear infinite}
+body{font-family:'Rajdhani',Arial,sans-serif;background:#010814;color:#dff4ff;margin:0;display:flex;flex-direction:column;height:100vh;height:100dvh;background-image:linear-gradient(rgba(0,170,255,.1) 1px,transparent 1px),linear-gradient(90deg,rgba(0,170,255,.1) 1px,transparent 1px),radial-gradient(circle at 50% 25%,rgba(0,120,255,.4),transparent 55%);background-size:38px 38px,38px 38px,100% 100%;animation:gridmove 6s linear infinite}
 @keyframes gridmove{to{background-position:0 38px,38px 0,0 0}}
-body::after{content:"";position:fixed;left:0;right:0;height:90px;top:-90px;background:linear-gradient(transparent,rgba(0,200,255,.18),transparent);animation:scan 5s linear infinite;pointer-events:none}
+body::after{content:"";position:fixed;left:0;right:0;height:90px;top:-90px;background:linear-gradient(transparent,rgba(0,200,255,.16),transparent);animation:scan 5s linear infinite;pointer-events:none;z-index:5}
 @keyframes scan{to{transform:translateY(120vh)}}
-header{padding:14px;text-align:center;background:rgba(0,40,90,.35);backdrop-filter:blur(10px);border-bottom:1px solid rgba(0,200,255,.7);box-shadow:0 0 22px rgba(0,160,255,.55)}
-.core{width:54px;height:54px;margin:0 auto 6px;border-radius:50%;border:3px solid transparent;border-top-color:#00d5ff;border-right-color:#0077ff;box-shadow:0 0 24px #009dff,inset 0 0 18px #009dff;animation:spin 2.4s linear infinite;position:relative}
-.core::after{content:"";position:absolute;inset:14px;border-radius:50%;background:radial-gradient(circle,#bdf3ff,#009dff 60%,transparent);box-shadow:0 0 20px #00cfff}
+header{position:relative;padding:16px 12px 12px;text-align:center;background:linear-gradient(180deg,rgba(0,60,130,.45),rgba(0,30,80,.2));backdrop-filter:blur(12px);border-bottom:1px solid rgba(0,210,255,.8);box-shadow:0 0 28px rgba(0,160,255,.6)}
+.hud{position:absolute;top:12px;font-family:'Orbitron';font-size:9px;letter-spacing:2px;color:#6fdcff;text-align:left;line-height:1.9;animation:blink 2.6s infinite}
+.hud.r{right:12px;text-align:right}
+.hud.l{left:12px}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
+.corewrap{width:92px;height:92px;margin:0 auto;position:relative}
+.ring{position:absolute;border-radius:50%;border:2px solid transparent}
+.r1{inset:0;border-top-color:#00e5ff;border-bottom-color:#0077ff;box-shadow:0 0 22px rgba(0,180,255,.8);animation:spin 3s linear infinite}
+.r2{inset:11px;border-left-color:#7df3ff;border-right-color:#0055ff;animation:spinr 2.1s linear infinite}
+.r3{inset:22px;border:1px dashed rgba(0,220,255,.9);animation:spin 7s linear infinite}
+.core{position:absolute;inset:34px;border-radius:50%;background:radial-gradient(circle,#e8fbff,#00cfff 45%,#0055cc);box-shadow:0 0 30px #00cfff;animation:pulse 1.6s ease-in-out infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-h1{margin:0;font-size:24px;letter-spacing:5px;text-shadow:0 0 14px #00cfff}
-.status{font-size:11px;letter-spacing:3px;color:#7fdcff;margin-top:4px}
+@keyframes spinr{to{transform:rotate(-360deg)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}
+h1{font-family:'Orbitron';margin:8px 0 2px;font-size:30px;font-weight:800;letter-spacing:8px;background:linear-gradient(180deg,#fff,#7fe9ff 55%,#0077ff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 12px rgba(0,200,255,.85))}
+.status{font-family:'Orbitron';font-size:10px;letter-spacing:4px;color:#8feaff}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#00ffcc;box-shadow:0 0 10px #00ffcc;margin-right:7px;animation:blink 1.2s infinite}
+.eq{display:flex;gap:3px;justify-content:center;align-items:flex-end;height:18px;margin-top:8px}
+.eq i{width:4px;background:#00d5ff;box-shadow:0 0 8px #00d5ff;animation:eq .7s ease-in-out infinite alternate}
+.eq i:nth-child(2){animation-delay:.1s}.eq i:nth-child(3){animation-delay:.2s}.eq i:nth-child(4){animation-delay:.3s}.eq i:nth-child(5){animation-delay:.4s}.eq i:nth-child(6){animation-delay:.25s}.eq i:nth-child(7){animation-delay:.15s}
+@keyframes eq{from{height:4px}to{height:18px}}
 #chat{flex:1;overflow-y:auto;overflow-x:hidden;padding:16px;width:100%;max-width:920px;margin:0 auto;display:flex;flex-direction:column}
-.msg{width:fit-content;max-width:85%;padding:12px 15px;margin:8px 0;border-radius:14px;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;line-height:1.55;background:rgba(0,70,140,.28);backdrop-filter:blur(12px);border:1px solid rgba(0,205,255,.85);box-shadow:0 0 16px rgba(0,165,255,.55),inset 0 0 18px rgba(0,140,255,.18)}
-.me{margin-left:auto;background:rgba(0,110,255,.32)}
+.msg{position:relative;width:fit-content;max-width:85%;padding:12px 15px;margin:8px 0;font-size:17px;font-weight:600;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;line-height:1.5;background:linear-gradient(135deg,rgba(0,90,180,.35),rgba(0,40,100,.22));backdrop-filter:blur(12px);border:1px solid rgba(0,210,255,.85);box-shadow:0 0 16px rgba(0,165,255,.5),inset 0 0 18px rgba(0,140,255,.18);clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);animation:enter .35s ease}
+@keyframes enter{from{opacity:0;transform:translateY(10px)}}
+.me{margin-left:auto;background:linear-gradient(135deg,rgba(0,130,255,.42),rgba(0,60,160,.3))}
 .ai{margin-right:auto}
-#box{display:flex;gap:8px;padding:12px;width:100%;max-width:920px;margin:0 auto;background:rgba(0,35,80,.35);backdrop-filter:blur(12px)}
-input{flex:1;min-width:0;padding:13px;border-radius:12px;border:1px solid #00cfff;background:rgba(0,20,50,.65);color:#fff;font-size:16px;outline:none;box-shadow:0 0 14px rgba(0,190,255,.65)}
-button{padding:12px 20px;border:1px solid #00d5ff;border-radius:12px;background:rgba(0,90,200,.55);color:#fff;font-size:16px;cursor:pointer;box-shadow:0 0 16px rgba(0,170,255,.8)}
+#box{display:flex;gap:8px;padding:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom));width:100%;max-width:920px;margin:0 auto;background:rgba(0,35,80,.4);backdrop-filter:blur(12px);border-top:1px solid rgba(0,200,255,.5)}
+input{flex:1;min-width:0;padding:13px;border-radius:4px;border:1px solid #00cfff;background:rgba(0,20,50,.7);color:#fff;font-size:16px;outline:none;box-shadow:0 0 14px rgba(0,190,255,.6);font-family:'Rajdhani';font-weight:600}
+button{font-family:'Orbitron';letter-spacing:2px;padding:12px 18px;border:1px solid #00e5ff;border-radius:4px;background:linear-gradient(180deg,rgba(0,150,255,.65),rgba(0,70,180,.65));color:#fff;font-size:13px;cursor:pointer;box-shadow:0 0 18px rgba(0,180,255,.85)}
+@media(max-width:600px){
+.hud{display:none}
+.corewrap{width:68px;height:68px}
+.r2{inset:8px}.r3{inset:16px}.core{inset:25px}
+h1{font-size:22px;letter-spacing:6px}
+#chat{padding:12px}
+.msg{max-width:88%;font-size:16px}
+}
 </style>
 </head>
 <body>
 <header>
-<div class="core"></div>
+<div class="hud l">CORE 98%<br>NEURAL LINK<br>ACTIVE</div>
+<div class="hud r">SYS v3.5<br>EN / BN MODE<br>SECURE</div>
+<div class="corewrap"><div class="ring r1"></div><div class="ring r2"></div><div class="ring r3"></div><div class="core"></div></div>
 <h1>SHIBA AI</h1>
-<div class="status">SYSTEM ONLINE • ANALYZING</div>
+<div class="status"><span class="dot"></span>SYSTEM ONLINE • ANALYZING</div>
+<div class="eq"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 </header>
 <div id="chat"></div>
 <div id="box">
-<input id="text" placeholder="Message Shiba..." onkeydown="if(event.key==='Enter')send()">
-<button onclick="send()">Send</button>
+<input id="text" placeholder="Message Shiba..." autocomplete="off" onkeydown="if(event.key==='Enter')send()">
+<button onclick="send()">SEND</button>
 </div>
 <script>
 let key=localStorage.getItem("shiba_key");
