@@ -34,16 +34,7 @@
 <div class="holoBox">
 <style>
 .holoBox{position:relative;overflow:hidden;background:transparent}
-#holo3d{width:100%;height:92%;display:block}
-.holoName{text-align:center;color:#aef4ff;font-weight:800;letter-spacing:6px;font-size:20px;text-shadow:0 0 12px #00e5ff;height:8%}
-.holoName span{display:inline-block;animation:letterMove 3.5s ease-in-out infinite}
-.holoName span:nth-child(1){--x:-38px;animation-delay:0s}
-.holoName span:nth-child(2){--x:30px;animation-delay:.12s}
-.holoName span:nth-child(3){--x:-24px;animation-delay:.24s}
-.holoName span:nth-child(4){--x:36px;animation-delay:.36s}
-.holoName span:nth-child(5){--x:-32px;animation-delay:.48s}
-.holoName span:nth-child(6){--x:42px;animation-delay:.6s}
-@keyframes letterMove{0%,100%{transform:translateX(var(--x));opacity:.35}35%,75%{transform:translateX(0);opacity:1}}
+#holo3d{width:100%;height:100%;display:block}
 .tag{position:absolute;color:#aef4ff;font-size:9px;letter-spacing:2px;font-weight:700;text-shadow:0 0 8px #00e5ff;opacity:0;animation:tagBlink 8s linear infinite;pointer-events:none;z-index:2}
 .tag::after{content:"";position:absolute;top:50%;width:34px;height:1px;background:#00e5ff;box-shadow:0 0 8px #00e5ff}
 .tagL{left:4px}.tagL::after{left:100%}
@@ -57,7 +48,15 @@
 <div class="tag tagR t2">GMAIL</div>
 <div class="tag tagL t3">DRIVE</div>
 <div class="tag tagR t4">CLASSROOM</div>
-<div class="holoName"><span>S</span><span>H</span><span>I</span><span>B</span><span>A</span><span>M</span></div>
+<script>
+document.querySelectorAll('body *').forEach(function(el){
+ if(el.children.length===0){
+  var t=el.textContent.trim();
+  if(t==='MEMORY 0'||t==='Memory 0')el.textContent='MEMORY ACTIVE';
+  else if(t==='0'&&el.parentElement&&el.parentElement.textContent.toUpperCase().includes('MEMORY'))el.textContent='ACTIVE';
+ }
+});
+</script>
 <script type="importmap">
 {"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}
 </script>
@@ -65,6 +64,7 @@
 import * as THREE from 'three';
 const c=document.getElementById('holo3d');
 const r=new THREE.WebGLRenderer({canvas:c,alpha:true,antialias:true});
+r.setPixelRatio(Math.min(devicePixelRatio,2));
 const s=new THREE.Scene();
 const cam=new THREE.PerspectiveCamera(40,1,0.1,100);cam.position.set(0,0,6.2);
 function size(){const w=c.clientWidth,h=c.clientHeight;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();}
@@ -72,14 +72,15 @@ size();addEventListener('resize',size);
 const human=new THREE.Group();s.add(human);
 new THREE.TextureLoader().load('human.webp',tex=>{
  tex.colorSpace=THREE.SRGBColorSpace;
+ tex.anisotropy=r.capabilities.getMaxAnisotropy();
  const geo=new THREE.PlaneGeometry(2.15,3.82);
- for(let i=0;i<28;i++){
-  const z=-0.20+i*(0.40/27);
-  const edge=Math.abs(z)/0.20;
+ for(let i=0;i<9;i++){
+  const z=-0.16+i*(0.32/8);
+  const edge=Math.abs(z)/0.16;
   const mat=new THREE.ShaderMaterial({
-   uniforms:{map:{value:tex},op:{value:0.16+edge*0.55}},
+   uniforms:{map:{value:tex},op:{value:0.10+edge*0.85}},
    vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
-   fragmentShader:'uniform sampler2D map;uniform float op;varying vec2 vUv;void main(){vec4 t=texture2D(map,vUv);float a=max(t.r,max(t.g,t.b));if(a<0.03)discard;gl_FragColor=vec4(t.rgb*1.25,a*op);}',
+   fragmentShader:'uniform sampler2D map;uniform float op;varying vec2 vUv;void main(){vec4 t=texture2D(map,vUv);float a=max(t.r,max(t.g,t.b));if(a<0.12)discard;gl_FragColor=vec4(t.rgb*1.6,a*op);}',
    transparent:true,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending});
   const layer=new THREE.Mesh(geo,mat);
   layer.position.z=z;
