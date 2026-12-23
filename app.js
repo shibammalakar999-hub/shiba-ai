@@ -54,7 +54,7 @@ addEllipsoid(0.28,1.72,0.13,0.08,0.24,80);
 let angle=0;
 function drawHolo(){
 const box=document.getElementById("holoBox");
-const w=box.clientWidth,h=box.clientHeight;
+if(!box)return;const w=box.clientWidth,h=box.clientHeight;
 if(holo.width!==w||holo.height!==h){holo.width=w;holo.height=h;}
 hx.clearRect(0,0,w,h);
 angle+=0.012;
