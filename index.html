@@ -481,5 +481,65 @@ img{image-rendering:auto}
  });
 })();
 </script>
+ <style>
+*{clip-path:none!important}
+hr{border:none!important;height:0!important}
+button svg,svg{stroke-linecap:round;stroke-linejoin:round}
+button{transition:transform .25s ease}
+button:active{transform:scale(.96)}
+.smooth-card{border:1px solid rgba(0,200,255,.18)!important;border-radius:22px!important;background:linear-gradient(160deg,rgba(0,60,110,.55),rgba(0,20,50,.65))!important;box-shadow:0 10px 28px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12)!important;overflow:hidden}
+.cal-icon{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(160deg,#fff,#dbeeff);border-radius:14px;padding:7px 12px;box-shadow:0 6px 18px rgba(0,170,255,.35);color:#06324f;font-weight:800;line-height:1}
+.cal-icon .d{font-size:26px}
+.cal-icon .my{font-size:11px;letter-spacing:1px;text-align:left;color:#c62828}
+.cal-icon .my span{display:block;color:#06324f;margin-top:3px}
+</style>
+<script>
+(function(){
+ /* Chats card + Active lekha hide, card smooth */
+ var labels=['NOTES','CHATS','CALENDAR','DRIVE','CLASSROOM','GMAIL'];
+ document.querySelectorAll('body *').forEach(function(el){
+   var t=el.textContent.trim();
+   if(el.children.length===0 && /^Active\b/i.test(t))el.style.display='none';
+   if(el.children.length||labels.indexOf(t)<0)return;
+   var card=el;
+   while(card.parentElement && card.getBoundingClientRect().width<90)card=card.parentElement;
+   card.classList.add('smooth-card');
+   if(t==='CHATS')card.style.display='none';
+ });
+
+ /* Time onujayi greeting */
+ function setGreeting(){
+   var h=new Date().getHours(),g;
+   if(h>=5&&h<12)g='Good Morning';
+   else if(h>=12&&h<13)g='Good Noon';
+   else if(h>=13&&h<17)g='Good Afternoon';
+   else if(h>=17&&h<20)g='Good Evening';
+   else g='Good Night';
+   document.querySelectorAll('body *').forEach(function(el){
+     if(el.children.length===0&&/Good (Morning|Noon|Afternoon|Evening|Night)/i.test(el.textContent))
+       el.textContent=el.textContent.replace(/Good (Morning|Noon|Afternoon|Evening|Night)/i,g);
+   });
+ }
+ setGreeting();setInterval(setGreeting,60000);
+
+ /* Calendar e asol date, month, year pasapasi */
+ var now=new Date();
+ var html='<span class="cal-icon"><span class="d">'+now.getDate()+'</span><span class="my">'+now.toLocaleString('en',{month:'short'}).toUpperCase()+'<span>'+now.getFullYear()+'</span></span></span>';
+ document.querySelectorAll('body *').forEach(function(el){
+   if(el.children.length===0&&el.textContent.indexOf('📅')>-1)el.innerHTML=html;
+ });
+
+ /* Memory: chat save thakbe, app khulle fire asbe */
+ var KEY='shiba_memory_v1';
+ var chatBox=document.querySelector('#chat,#messages,.chat,.messages');
+ if(chatBox){
+   var saved=localStorage.getItem(KEY);
+   if(saved && chatBox.textContent.trim().length<5)chatBox.innerHTML=saved;
+   new MutationObserver(function(){
+     localStorage.setItem(KEY,chatBox.innerHTML);
+   }).observe(chatBox,{childList:true,subtree:true,characterData:true});
+ }
+})();
+</script>
 </body>
 </html>
