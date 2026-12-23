@@ -58,10 +58,11 @@ document.querySelectorAll('body *').forEach(function(el){
 });
 </script>
 <script type="importmap">
-{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}
+{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}
 </script>
 <script type="module">
 import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 const c=document.getElementById('holo3d');
 const r=new THREE.WebGLRenderer({canvas:c,alpha:true,antialias:true});
 r.setPixelRatio(Math.min(devicePixelRatio,2));
@@ -69,25 +70,23 @@ const s=new THREE.Scene();
 const cam=new THREE.PerspectiveCamera(40,1,0.1,100);cam.position.set(0,0,6.2);
 function size(){const w=c.clientWidth,h=c.clientHeight;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();}
 size();addEventListener('resize',size);
+s.add(new THREE.AmbientLight(0x88ddff,2.2));
+const light=new THREE.PointLight(0x00c8ff,60);light.position.set(2,3,4);s.add(light);
 const human=new THREE.Group();s.add(human);
-new THREE.TextureLoader().load('human.webp',tex=>{
- tex.colorSpace=THREE.SRGBColorSpace;
- tex.anisotropy=r.capabilities.getMaxAnisotropy();
- const geo=new THREE.PlaneGeometry(2.15,3.82);
- for(let i=0;i<9;i++){
-  const z=-0.16+i*(0.32/8);
-  const edge=Math.abs(z)/0.16;
-  const mat=new THREE.ShaderMaterial({
-   uniforms:{map:{value:tex},op:{value:0.10+edge*0.85}},
-   vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
-   fragmentShader:'uniform sampler2D map;uniform float op;varying vec2 vUv;void main(){vec4 t=texture2D(map,vUv);float a=max(t.r,max(t.g,t.b));if(a<0.12)discard;gl_FragColor=vec4(t.rgb*1.6,a*op);}',
-   transparent:true,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending});
-  const layer=new THREE.Mesh(geo,mat);
-  layer.position.z=z;
-  const shrink=1-edge*0.05;
-  layer.scale.set(shrink,1,1);
-  human.add(layer);
- }
+new GLTFLoader().load('https://threejs.org/examples/models/gltf/Soldier.glb',g=>{
+ const model=g.scene;
+ model.traverse(o=>{
+  if(o.isMesh){
+   o.frustumCulled=false;
+   o.material=new THREE.MeshStandardMaterial({
+    color:0x0055ff,emissive:0x0033cc,emissiveIntensity:0.9,
+    transparent:true,opacity:0.55,roughness:0.25,metalness:0.1,
+    wireframe:true});
+  }
+ });
+ model.scale.setScalar(2.05);
+ model.position.y=-1.85;
+ human.add(model);
 });
 const rings=[];
 [[1.28,1.25],[1.45,1.05],[1.12,1.5]].forEach(a=>{
