@@ -46,7 +46,7 @@
 <div id="photoWrap" onclick="document.getElementById('photoInput').click()">TAP TO ADD PHOTO</div>
 <input type="file" id="photoInput" accept="image/*" style="display:none" onchange="setPhoto(event)">
 <h2>SHIBAM</h2>
-<p id="greeting">Good Night, Shibam</p>
+<p id="greeting">Good Night, Shibam sir.</p>
 <div class="ai-chip"><div class="chip">AI</div><div><b>AI CORE</b><small>NEURAL LINK ACTIVE</small></div></div>
 </div>
 <div class="holoBox">
@@ -154,7 +154,7 @@ requestAnimationFrame(anim);
 </section>
 <div id="toast"></div>
 <script src="loader.js?v=8"></script>
-<script src="app.js?v=4"></script>
+<script src="app.js?v=5"></script>
 <style>
 #miniCore{position:fixed;left:16px;bottom:92px;width:52px;height:52px;border-radius:50%;z-index:9999;cursor:pointer;background:radial-gradient(circle,#fff 0%,#dffaff 22%,rgba(0,229,255,.9) 48%,rgba(0,120,255,.25) 70%,rgba(0,120,255,0) 78%);box-shadow:0 0 22px #00c8ff,0 0 44px rgba(0,180,255,.6);mix-blend-mode:screen;opacity:0;pointer-events:none;transition:opacity .4s;animation:miniPulse 2.4s ease-in-out infinite}
 #miniCore.show{opacity:1;pointer-events:auto}
@@ -259,7 +259,7 @@ window.saveCrop=function(){
  var c=document.createElement('canvas');c.width=c.height=400;
  c.getContext('2d').drawImage(img,cropState.x*(400/260),cropState.y*(400/260),img.width*s*(400/260),img.height*s*(400/260));
  var src=c.toDataURL('image/jpeg',0.9);
- try{localStorage.setItem('shibaDP',src);}catch(e){}
+ try{localStorage.setItem('shibaDP',src);localStorage.setItem('shiba_photo',src);}catch(e){}
  applyDP(src);closeCrop();
 };
 </script>
@@ -360,7 +360,6 @@ window.saveCrop=function(){
 </script>
 <script>
 (function(){
- /* greeting time onujayi */
  function setGreeting(){
   var h=new Date().getHours(),g;
   if(h>=5&&h<12)g='Good Morning';
@@ -368,18 +367,11 @@ window.saveCrop=function(){
   else if(h>=13&&h<17)g='Good Afternoon';
   else if(h>=17&&h<20)g='Good Evening';
   else g='Good Night';
-  document.getElementById('greeting').textContent=g+', Shibam';
+  document.getElementById('greeting').textContent=g+', Shibam sir.';
  }
  setGreeting();setInterval(setGreeting,60000);
- /* calendar asol date */
  var n=new Date();
  document.getElementById('calIcon').innerHTML='<span class="cal-icon"><span class="d">'+n.getDate()+'</span><span class="my">'+n.toLocaleString('en',{month:'short'}).toUpperCase()+'<span>'+n.getFullYear()+'</span></span></span>';
- /* memory */
- var chatBox=document.getElementById('chat');
- var saved=localStorage.getItem('shiba_memory_v1');
- if(saved&&chatBox.textContent.trim().length<5)chatBox.innerHTML=saved;
- new MutationObserver(function(){localStorage.setItem('shiba_memory_v1',chatBox.innerHTML);})
-  .observe(chatBox,{childList:true,subtree:true,characterData:true});
 })();
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}
 </script>
