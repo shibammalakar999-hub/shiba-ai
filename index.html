@@ -47,6 +47,7 @@ h1{font-family:'Orbitron';margin:8px 0 2px;font-size:30px;font-weight:800;letter
 .row.me{align-items:flex-end}.row.ai{align-items:flex-start}
 .name{font-family:'Orbitron';font-size:9px;letter-spacing:3px;margin:0 4px 4px;color:#7fdcff}
 .row.me .name{color:#bfe9ff}
+.time{font-size:11px;color:#6fb9d8;margin:3px 5px 0;font-weight:600}
 .msg{width:fit-content;max-width:85%;padding:12px 15px;font-size:17px;font-weight:600;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;line-height:1.5;backdrop-filter:blur(12px);clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
 .row.ai .msg{background:linear-gradient(135deg,rgba(0,70,140,.38),rgba(0,35,90,.25));border:1px solid rgba(0,210,255,.85);box-shadow:0 0 16px rgba(0,165,255,.45),inset 3px 0 0 #00e5ff}
 .row.me .msg{background:linear-gradient(135deg,rgba(0,150,255,.55),rgba(0,80,220,.45));border:1px solid #9feaff;box-shadow:0 0 20px rgba(0,170,255,.75),inset -3px 0 0 #fff}
@@ -84,6 +85,7 @@ let memory=JSON.parse(localStorage.getItem("shiba_memory")||"[]");
 let chats=JSON.parse(localStorage.getItem("shiba_chats")||"[]");
 let currentId=localStorage.getItem("shiba_current")||null;
 const chat=document.getElementById("chat");
+function stamp(){return new Date().toLocaleString("en-IN",{day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit",hour12:true,timeZone:"Asia/Kolkata"});}
 function current(){return chats.find(c=>c.id===currentId);}
 function save(){
 localStorage.setItem("shiba_memory",JSON.stringify(memory.slice(-100)));
@@ -104,41 +106,55 @@ list.appendChild(d);
 }
 function toggleSidebar(){document.getElementById("sidebar").classList.toggle("open");}
 function closeSidebar(){document.getElementById("sidebar").classList.remove("open");}
-function add(text,cls){
+function add(text,cls,time){
 const row=document.createElement("div");row.className="row "+cls;
 const name=document.createElement("div");name.className="name";name.textContent=cls==="me"?"SHIBAM SIR":"SHIBA";
 const d=document.createElement("div");d.className="msg";d.textContent=text;
-row.appendChild(name);row.appendChild(d);chat.appendChild(row);
-chat.scrollTop=chat.scrollHeight;return d;
+row.appendChild(name);row.appendChild(d);
+if(time){const t=document.createElement("div");t.className="time";t.textContent=time;row.appendChild(t);}
+chat.appendChild(row);chat.scrollTop=chat.scrollHeight;return d;
 }
 function showChat(){
 chat.innerHTML="";
 const c=current();
 if(!c||c.msgs.length===0){add("Hello Shibam sir, myself Shiba. How can I help you today?","ai");return;}
-c.msgs.forEach(h=>add(h.parts[0].text,h.role==="user"?"me":"ai"));
+c.msgs.forEach(h=>add(h.parts[0].text,h.role==="user"?"me":"ai",h.time));
 }
 function newChat(){
 const c={id:Date.now().toString(),title:"New chat",msgs:[]};
 chats.unshift(c);currentId=c.id;save();showChat();closeSidebar();
+}
+function searchOldChats(question){
+const words=question.toLowerCase().replace(/[^a-z0-9 ]/g," ").split(" ").filter(w=>w.length>3&&!["what","when","where","which","told","first","firstly","about","that","this","amar","kobe","kokhon"].includes(w));
+if(words.length===0)return "";
+const found=[];
+chats.forEach(c=>{c.msgs.forEach(h=>{
+const t=h.parts[0].text;
+if(words.some(w=>t.toLowerCase().includes(w))){
+found.push("["+(h.time||"time not recorded")+"] "+(h.role==="user"?"Shibam":"Shiba")+": "+t.slice(0,200));
+}
+});});
+return found.slice(-10).join("\n");
 }
 if(chats.length===0){newChat();}else{if(!current())currentId=chats[0].id;save();showChat();}
 async function send(){
 const input=document.getElementById("text");
 const text=input.value.trim();if(!text)return;
 if(!current())newChat();
-const c=current();
-input.value="";add(text,"me");
+const c=current();const myTime=stamp();
+input.value="";add(text,"me",myTime);
 if(c.msgs.length===0)c.title=text.slice(0,40);
-c.msgs.push({role:"user",parts:[{text:text}]});save();
+c.msgs.push({role:"user",parts:[{text:text}],time:myTime});save();
 const box=add("Analyzing...","ai");
 const now=new Date().toLocaleString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric",hour:"numeric",minute:"2-digit",hour12:true,timeZone:"Asia/Kolkata"});
-const sys="You are Shiba, a smart and friendly AI assistant. The user's name is Shibam, address him respectfully as Shibam sir sometimes. He lives in Siliguri, West Bengal, India. Current date and time in India: "+now+". Always use this exact date and time when asked, never guess. WHAT YOU REMEMBER ABOUT SHIBAM FROM ALL CHATS: "+(memory.length?memory.join(" | "):"Nothing yet.")+" Use this memory naturally, do not list it unless asked. MEMORY RULE: If the user's latest message reveals a new personal fact, preference, routine, plan, relationship, school or work detail about Shibam, add one final line exactly like this: MEMORY: the fact in short English. Only for genuinely new personal information. UNDERSTANDING RULES: The user often writes short, broken or incomplete English and Roman Bangla. Understand his real intention. Example: 'india capital?' means 'What is the capital of India?', answer 'The capital of India is New Delhi.' Never repeat his question as an incomplete sentence. Give the direct answer first in a complete sentence. If two meanings are possible, choose the most likely one. LANGUAGE RULES: Reply in the same language and script as the user's latest message. English means English reply, Roman Bangla means Roman Bangla reply, Bengali script means Bengali script reply. Default to English. Keep replies short, clear and correct.";
+const old=searchOldChats(text);
+const sys="You are Shiba, a smart and friendly AI assistant. The user's name is Shibam, address him respectfully as Shibam sir sometimes. He lives in Siliguri, West Bengal, India. Current date and time in India: "+now+". Always use this exact date and time when asked, never guess. WHAT YOU REMEMBER ABOUT SHIBAM FROM ALL CHATS, WITH THE TIME YOU LEARNED EACH FACT: "+(memory.length?memory.join(" | "):"Nothing yet.")+" Use this memory naturally, do not list it unless asked. SEARCH RESULTS FROM OLD CHATS, EACH WITH ITS RECORDED TIME: "+(old||"No matching old messages.")+" If Shibam asks when he told you something, or what he said before, check the memory times and these search results first and answer with the exact recorded date and time. Only say you do not have a record if it is truly not in the memory or search results. MEMORY RULE: If the user's latest message reveals a new personal fact, preference, routine, plan, relationship, school or work detail about Shibam, add one final line exactly like this: MEMORY: the fact in short English. Only for genuinely new personal information. UNDERSTANDING RULES: The user often writes short, broken or incomplete English and Roman Bangla. Understand his real intention. Example: 'india capital?' means 'What is the capital of India?', answer 'The capital of India is New Delhi.' Never repeat his question as an incomplete sentence. Give the direct answer first in a complete sentence. If two meanings are possible, choose the most likely one. LANGUAGE RULES: Reply in the same language and script as the user's latest message. English means English reply, Roman Bangla means Roman Bangla reply, Bengali script means Bengali script reply. Default to English. Keep replies short, clear and correct.";
 try{
 const res=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:streamGenerateContent?alt=sse&key="+key,{
 method:"POST",headers:{"Content-Type":"application/json"},
 body:JSON.stringify({
 systemInstruction:{parts:[{text:sys}]},
-contents:c.msgs.slice(-12),
+contents:c.msgs.slice(-12).map(h=>({role:h.role,parts:h.parts})),
 generationConfig:{temperature:0.4}})});
 const reader=res.body.getReader();const decoder=new TextDecoder();
 let buffer="",full="";
@@ -157,10 +173,10 @@ if(t){full+=t;box.textContent=full.split("MEMORY:")[0].trim();chat.scrollTop=cha
 }
 let clean=full;
 const m=full.match(/MEMORY:\s*(.+)/);
-if(m){const fact=m[1].trim();if(fact&&!memory.includes(fact))memory.push(fact);clean=full.split("MEMORY:")[0].trim();}
+if(m){const fact=m[1].trim()+" (learned on "+myTime+")";if(!memory.some(x=>x.startsWith(m[1].trim())))memory.push(fact);clean=full.split("MEMORY:")[0].trim();}
 if(!clean)clean="Sorry Shibam sir, I could not understand that. Please try again.";
 box.textContent=clean;
-c.msgs.push({role:"model",parts:[{text:clean}]});save();
+c.msgs.push({role:"model",parts:[{text:clean}],time:stamp()});save();
 }catch(e){box.textContent="Error: "+e.message;}
 chat.scrollTop=chat.scrollHeight;
 }
