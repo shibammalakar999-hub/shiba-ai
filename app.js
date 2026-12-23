@@ -1,27 +1,23 @@
-const hour=new Date().getHours();
-document.getElementById("greeting").textContent=(hour<12?"Good morning":hour<17?"Good afternoon":"Good evening")+", Shibam sir.";
+function setGreeting(){
+const h=new Date().getHours();
+let g;
+if(h>=5&&h<12)g="Good Morning";
+else if(h>=12&&h<13)g="Good Noon";
+else if(h>=13&&h<17)g="Good Afternoon";
+else if(h>=17&&h<20)g="Good Evening";
+else g="Good Night";
+const el=document.getElementById("greeting");
+if(el)el.textContent=g+", Shibam sir.";
+}
+setGreeting();setInterval(setGreeting,60000);
 function toast(msg){
-const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");
+const t=document.getElementById("toast");if(!t)return;
+t.textContent=msg;t.classList.add("show");
 setTimeout(()=>t.classList.remove("show"),2200);
 }
 function comingSoon(name){toast(name+" plugin coming soon, Shibam sir.");}
-const savedPhoto=localStorage.getItem("shiba_photo");
+const savedPhoto=localStorage.getItem("shibaDP")||localStorage.getItem("shiba_photo");
 if(savedPhoto)document.getElementById("photoWrap").innerHTML='<img src="'+savedPhoto+'">';
-function setPhoto(event){
-const file=event.target.files[0];if(!file)return;
-const img=new Image();
-img.onload=function(){
-const c=document.createElement("canvas");c.width=300;c.height=300;
-const g=c.getContext("2d");
-const s=Math.min(img.width,img.height);
-g.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,300,300);
-const url=c.toDataURL("image/jpeg",0.82);
-localStorage.setItem("shiba_photo",url);
-document.getElementById("photoWrap").innerHTML='<img src="'+url+'">';
-toast("Photo saved, Shibam sir.");
-};
-img.src=URL.createObjectURL(file);
-}
 const holo=document.getElementById("holo")||document.createElement("canvas"),hx=holo.getContext("2d");
 let bodyPts=[];
 function addEllipsoid(cx,cy,rx,ry,rz,n){
@@ -106,18 +102,19 @@ function stamp(){
 return new Date().toLocaleString("en-IN",{day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit",hour12:true,timeZone:"Asia/Kolkata"});
 }
 function current(){return chats.find(c=>c.id===currentId);}
+function setText(id,text){const el=document.getElementById(id);if(el)el.textContent=text;}
 function save(){
 localStorage.setItem("shiba_memory",JSON.stringify(memory.slice(-100)));
 localStorage.setItem("shiba_chats",JSON.stringify(chats.slice(0,50)));
 localStorage.setItem("shiba_notes",JSON.stringify(notes.slice(0,200)));
 localStorage.setItem("shiba_current",currentId||"");
-document.getElementById("memcount").textContent=memory.length;
-document.getElementById("chatCount").textContent=chats.length+" chats";
-document.getElementById("noteCount").textContent=notes.length+" notes";
+setText("memcount",memory.length);
+setText("chatCount",chats.length+" chats");
+setText("noteCount",notes.length+" notes");
 renderList();renderNotes();
 }
 function renderList(){
-const list=document.getElementById("chatList");list.innerHTML="";
+const list=document.getElementById("chatList");if(!list)return;list.innerHTML="";
 chats.forEach(c=>{
 const d=document.createElement("div");
 d.className="chatItem"+(c.id===currentId?" active":"");
@@ -127,7 +124,7 @@ list.appendChild(d);
 });
 }
 function renderNotes(){
-const list=document.getElementById("notesList");list.innerHTML="";
+const list=document.getElementById("notesList");if(!list)return;list.innerHTML="";
 if(notes.length===0){list.innerHTML='<div class="note">No notes yet, Shibam sir.</div>';return;}
 notes.forEach((n,i)=>{
 const d=document.createElement("div");d.className="note";
@@ -269,6 +266,7 @@ notes.unshift({text:noteText,time:stamp()});save();
 input.value="";add(text,"me",stamp());add("Note saved, Shibam sir.","ai",stamp());return;
 }
 }
+if(!key){key=prompt("Paste your Gemini API key:");if(key)localStorage.setItem("shiba_key",key.trim());if(!key)return;}
 if(!current())newChat();
 const c=current();const myTime=stamp();
 input.value="";add(text,"me",myTime);
