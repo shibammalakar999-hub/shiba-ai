@@ -284,5 +284,36 @@ window.saveCrop=function(){
  closeCrop();
 };
 </script>
+ <script>
+(function(){
+ document.addEventListener('click',function(e){
+  var d=document.getElementById('drawer');
+  if(!d||!d.classList.contains('open'))return;
+  if(d.contains(e.target))return;
+  var btn=e.target.closest('button');
+  if(btn&&(btn.getAttribute('onclick')||'').includes('drawer'))return;
+  d.classList.remove('open');
+ },true);
+
+ var wrapped=false;
+ var timer=setInterval(function(){
+  if(wrapped){clearInterval(timer);return;}
+  if(typeof window.openChat==='function'&&typeof window.newChat==='function'){
+   var originalOpen=window.openChat;
+   var firstOpen=true;
+   window.openChat=function(){
+    originalOpen.apply(this,arguments);
+    if(firstOpen){
+     firstOpen=false;
+     setTimeout(function(){window.newChat();},50);
+    }
+   };
+   wrapped=true;
+   clearInterval(timer);
+  }
+ },200);
+ setTimeout(function(){clearInterval(timer);},10000);
+})();
+</script>
 </body>
 </html>
