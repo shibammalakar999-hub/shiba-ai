@@ -8,7 +8,7 @@
 <title>Shiba AI</title>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="loader.css?v=13">
-<link rel="stylesheet" href="style.css?v=30">
+<link rel="stylesheet" href="style.css?v=31">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
@@ -217,7 +217,7 @@ requestAnimationFrame(anim);
 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
 <div style="font-family:'Orbitron';font-size:10px;color:#8feaff;letter-spacing:1px">GRAPH</div>
 <div style="display:flex;gap:4px">
-<button style="padding:3px 6px;font-size:8px;background:rgba(0,229,255,0.3);border:1px solid #00e5ff;border-radius:4px;color:#fff;cursor:pointer">Daily</button>
+<button onclick="renderFitnessDailyGraph()" style="padding:3px 6px;font-size:8px;background:rgba(0,229,255,0.3);border:1px solid #00e5ff;border-radius:4px;color:#fff;cursor:pointer">Daily</button>
 <button style="padding:3px 6px;font-size:8px;background:rgba(0,50,100,0.5);border:1px solid #00e5ff;border-radius:4px;color:#aef4ff;cursor:pointer">Weekly</button>
 <button style="padding:3px 6px;font-size:8px;background:rgba(0,50,100,0.5);border:1px solid #00e5ff;border-radius:4px;color:#aef4ff;cursor:pointer">Monthly</button>
 <button style="padding:3px 6px;font-size:8px;background:rgba(0,50,100,0.5);border:1px solid #00e5ff;border-radius:4px;color:#aef4ff;cursor:pointer">Yearly</button>
@@ -307,7 +307,7 @@ requestAnimationFrame(anim);
 </section>
 <div id="toast"></div>
 <script src="loader.js?v=10"></script>
-<script src="app.js?v=39"></script>
+<script src="app.js?v=40"></script>
 <script>
 window.openFitnessPage = function(){
   var p = document.getElementById('fitnessPanel');
@@ -426,6 +426,49 @@ window.openFitnessHistory = function(){
 window.closeFitnessHistory = function(){
   document.getElementById('fitnessHistoryModal').style.display = 'none';
 };
+window.renderFitnessDailyGraph = function(){
+  var canvas = document.getElementById('fitGraphCanvas');
+  if(!canvas) return;
+  var ctx = canvas.getContext('2d');
+  var w = canvas.width = canvas.clientWidth || 300;
+  var h = canvas.height = canvas.clientHeight || 120;
+  ctx.clearRect(0, 0, w, h);
+  var history = [];
+  try{ history = JSON.parse(localStorage.getItem('shiba_fitness_history')) || []; }catch(e){}
+  var days = [];
+  for(var i = 6; i >= 0; i--){
+    var d = new Date();
+    d.setDate(d.getDate() - i);
+    var ds = d.toLocaleDateString();
+    var name = d.toLocaleDateString('en', {weekday:'short'});
+    var totalDist = 0;
+    history.forEach(function(item){
+      if(item.date === ds || (item.timestamp && item.timestamp.indexOf(ds) !== -1)){
+        var val = parseFloat(item.distance) || 0;
+        totalDist += val;
+      }
+    });
+    days.push({name: name, dist: totalDist});
+  }
+  var maxDist = 1;
+  days.forEach(function(d){ if(d.dist > maxDist) maxDist = d.dist; });
+  var barWidth = (w - 30) / 7;
+  days.forEach(function(d, idx){
+    var x = 15 + idx * barWidth + barWidth * 0.15;
+    var bw = barWidth * 0.7;
+    var bh = (d.dist / maxDist) * (h - 35);
+    var y = h - 20 - bh;
+    ctx.fillStyle = '#ff3b30';
+    ctx.shadowColor = '#ff3b30';
+    ctx.shadowBlur = 8;
+    ctx.fillRect(x, y, bw, bh);
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = '#fff';
+    ctx.font = '8px Orbitron';
+    ctx.fillText(d.name, x, h - 8);
+  });
+};
+setTimeout(function(){ renderFitnessDailyGraph(); }, 500);
 </script>
 <style>
 #miniCore{position:fixed;left:16px;bottom:92px;width:52px;height:52px;border-radius:50%;z-index:9999;cursor:pointer;background:radial-gradient(circle,#fff 0%,#dffaff 22%,rgba(0,229,255,.9) 48%,rgba(0,120,255,.25) 70%,rgba(0,120,255,0) 78%);box-shadow:0 0 22px #00c8ff,0 0 44px rgba(0,180,255,.6);mix-blend-mode:screen;opacity:0;pointer-events:none;transition:opacity .4s;animation:miniPulse 2.4s ease-in-out infinite}
