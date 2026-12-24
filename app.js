@@ -143,8 +143,7 @@ dotBtn.style.border="1px solid #00e5ff";
 dotBtn.style.color="#fff";
 
 const delOpt=document.createElement("button");
-ddelOptText=document.createTextNode("Delete");
-delOpt.appendChild(ddelOptText);
+delOpt.textContent="Delete";
 delOpt.style.display="none";
 delOpt.style.position="absolute";
 delOpt.style.right="0";
