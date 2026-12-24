@@ -8,7 +8,7 @@
 <title>Shiba AI</title>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="loader.css?v=13">
-<link rel="stylesheet" href="style.css?v=33">
+<link rel="stylesheet" href="style.css?v=34">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
@@ -224,6 +224,7 @@ requestAnimationFrame(anim);
 </div>
 </div>
 <canvas id="fitGraphCanvas" style="width:100%;height:120px;display:block;background:rgba(0,10,25,0.6);border-radius:8px;border:1px solid rgba(0,229,255,0.3)"></canvas>
+<div id="fitImprovement" style="font-family:'Orbitron';font-size:10px;color:#aef4ff;margin-top:8px;letter-spacing:1px">Improvement: calculating...</div>
 </div>
 <div style="display:flex;gap:10px;width:100%;margin-top:6px">
 <button onclick="startFitness()" style="flex:1;padding:10px;background:linear-gradient(180deg,#00ffcc,#00a888);color:#000;font-weight:800;border-radius:10px;border:none;box-shadow:0 0 12px rgba(0,255,204,0.4);font-size:12px">START</button>
@@ -307,7 +308,7 @@ requestAnimationFrame(anim);
 </section>
 <div id="toast"></div>
 <script src="loader.js?v=10"></script>
-<script src="app.js?v=40"></script>
+<script src="app.js?v=41"></script>
 <script>
 window.openFitnessPage = function(){
   var p = document.getElementById('fitnessPanel');
@@ -590,7 +591,33 @@ window.renderFitnessMonthlyGraph = function(){
     ctx.fillText(m.name, x, h - 8);
   });
 };
-setTimeout(function(){ renderFitnessDailyGraph(); }, 500);
+setTimeout(function(){ renderFitnessDailyGraph(); updateFitImprovement(); }, 500);
+function updateFitImprovement(){
+  var history = [];
+  try{ history = JSON.parse(localStorage.getItem('shiba_fitness_history')) || []; }catch(e){}
+  var todayStr = new Date().toLocaleDateString();
+  var d = new Date();
+  d.setDate(d.getDate() - 1);
+  var yestStr = d.toLocaleDateString();
+  var todayDist = 0, yestDist = 0;
+  history.forEach(function(item){
+    var ds = item.date || (item.timestamp ? item.timestamp.split(',')[0].trim() : '');
+    var val = parseFloat(item.distance) || 0;
+    if(ds === todayStr) todayDist += val;
+    if(ds === yestStr) yestDist += val;
+  });
+  var el = document.getElementById('fitImprovement');
+  if(!el) return;
+  if(yestDist === 0 && todayDist === 0){
+    el.textContent = 'Improvement: No data for today or yesterday';
+  } else if(yestDist === 0){
+    el.textContent = 'Improvement: Today distance increased by +100%';
+  } else {
+    var diff = ((todayDist - yestDist) / yestDist) * 100;
+    var sign = diff >= 0 ? '+' : '';
+    el.textContent = 'Improvement: ' + sign + diff.toFixed(1) + '% compared to yesterday';
+  }
+}
 </script>
 <style>
 #miniCore{position:fixed;left:16px;bottom:92px;width:52px;height:52px;border-radius:50%;z-index:9999;cursor:pointer;background:radial-gradient(circle,#fff 0%,#dffaff 22%,rgba(0,229,255,.9) 48%,rgba(0,120,255,.25) 70%,rgba(0,120,255,0) 78%);box-shadow:0 0 22px #00c8ff,0 0 44px rgba(0,180,255,.6);mix-blend-mode:screen;opacity:0;pointer-events:none;transition:opacity .4s;animation:miniPulse 2.4s ease-in-out infinite}
