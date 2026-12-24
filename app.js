@@ -160,19 +160,15 @@ delOpt.style.cursor="pointer";
 
 dotBtn.onclick=(e)=>{
 e.stopPropagation();
-delOpt.style.display=delOpt.style.display==="block"?"none":"block";
+const allOpts=document.querySelectorAll('.chat-del-popup');
+allOpts.forEach(o=>{if(o!==delOpt)o.style.display='none';});
+delOpt.style.display=delOpt.style.display==="flex"?"none":"flex";
 };
 
 delOpt.onclick=(e)=>{
 e.stopPropagation();
-chats=chats.filter(item=>item.id!==c.id);
-if(currentId===c.id){
-currentId=chats.length>0?chats[0].id:null;
-if(chats.length===0)newChat();else showChat();
-}
-save();
-toast("Chat deleted from history, info kept in memory.");
 };
+
 
 delWrap.appendChild(dotBtn);
 delWrap.appendChild(delOpt);
