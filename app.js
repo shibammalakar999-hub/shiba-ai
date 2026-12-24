@@ -749,6 +749,45 @@ async function handleGmailCommand(text) {
   return true;
 }
 
+window.toggleAttachMenu = function(e){ e.stopPropagation(); document.getElementById('attachMenu').classList.toggle('open'); };
+document.addEventListener('click', function(){ var m = document.getElementById('attachMenu'); if(m) m.classList.remove('open'); });
+window.selectPhotos = function(){ document.getElementById('galleryInput').click(); };
+window.selectFiles = function(){ document.getElementById('fileInput').click(); };
+let attachedFiles = [];
+window.handleGallery = function(e){
+  const files = Array.from(e.target.files);
+  if(files.length + attachedFiles.length > 10){ alert('Maximum 10 photos select kora jabe, Shibam sir.'); return; }
+  files.forEach(f => attachedFiles.push({file: f, type: 'image'}));
+  renderPreviews();
+  e.target.value = '';
+};
+window.handleFiles = function(e){
+  const files = Array.from(e.target.files);
+  if(files.length + attachedFiles.length > 5){ alert('Maximum 5 files select kora jabe, Shibam sir.'); return; }
+  files.forEach(f => attachedFiles.push({file: f, type: 'file'}));
+  renderPreviews();
+  e.target.value = '';
+};
+window.removeAttachment = function(idx){
+  attachedFiles.splice(idx, 1);
+  renderPreviews();
+};
+function renderPreviews(){
+  const c = document.getElementById('previewContainer');
+  if(!c) return;
+  c.innerHTML = '';
+  attachedFiles.forEach((item, idx) => {
+    const div = document.createElement('div');
+    div.className = 'preview-item';
+    if(item.type === 'image'){
+      const url = URL.createObjectURL(item.file);
+      div.innerHTML = '<img src="' + url + '"><span>' + item.file.name + '</span><button class="cross" onclick="removeAttachment(' + idx + ')">✕</button>';
+    } else {
+      div.innerHTML = '<div class="file-icon">📄</div><span>' + item.file.name + '</span><button class="cross" onclick="removeAttachment(' + idx + ')">✕</button>';
+    }
+    c.appendChild(div);
+  });
+}
 const _origSend=send;
 send=async function(){
 const input=document.getElementById("text");
