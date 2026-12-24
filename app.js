@@ -457,8 +457,8 @@ const verify=await ghGet(p);
 if(verify.text!==newTexts[p])throw new Error(p+" verify failed");
 checkCode(p,verify.text);
 }
-box.textContent="✅ Done, Shibam sir. Commit hoye geche ar check o korechi. App ta bondho kore abar kholo, change dekhte pabe. GitHub Pages update hote 1 minute lagte pare.";
-}catch(e){box.textContent="Commit error: "+e.message;}
+box.textContent="✅ Commit hoyeche, Shibam sir! Commit SHA: "+(data.commit&&data.commit.sha?data.commit.sha.slice(0,7):'N/A')+". App ta bondho kore abar kholo.";
+}catch(e){box.textContent="❌ Commit hoyni! Error: "+e.message;}
 chat.scrollTop=chat.scrollHeight;
 };
 }catch(e){box.textContent="Error: "+e.message;}
