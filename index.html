@@ -8,7 +8,7 @@
 <title>Shiba AI</title>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="loader.css?v=13">
-<link rel="stylesheet" href="style.css?v=25">
+<link rel="stylesheet" href="style.css?v=26">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
@@ -177,7 +177,50 @@ requestAnimationFrame(anim);
 <div class="sectionTitle">PLUGIN</div>
 <section class="folders">
 <div class="folder" onclick="openConnectors()"><div class="icon">🔗</div><div class="fname">PLUGIN</div><div class="fsub" id="connectorSub">Manage</div></div>
+<div class="folder" onclick="openFitnessPage()"><div class="icon">🏃‍♂️</div><div class="fname">FITNESS</div><div class="fsub" id="fitnessSub">Track</div></div>
 </section>
+<div id="fitnessPanel" style="position:fixed;inset:0;z-index:9500;background:radial-gradient(circle at 50% 8%,#063a6e,#010814 75%);display:none;flex-direction:column;color:#dff8ff">
+<div class="chatHead">
+<div class="title">FITNESS TRACKER</div>
+<button onclick="closeFitnessPage()">✕</button>
+</div>
+<div style="flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;max-width:600px;margin:0 auto;width:100%">
+<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:16px;width:100%">
+<div style="background:rgba(0,50,100,0.5);border:1px solid #00e5ff;border-radius:16px;padding:16px;text-align:center;box-shadow:0 0 16px rgba(0,200,255,0.3)">
+<div style="font-family:'Orbitron';font-size:11px;color:#8feaff;letter-spacing:2px">STEPS</div>
+<div id="fitSteps" style="font-family:'Orbitron';font-size:36px;font-weight:800;color:#fff;margin-top:6px;text-shadow:0 0 10px #00e5ff">0</div>
+</div>
+<div style="background:rgba(0,50,100,0.5);border:1px solid #00e5ff;border-radius:16px;padding:16px;text-align:center;box-shadow:0 0 16px rgba(0,200,255,0.3)">
+<div style="font-family:'Orbitron';font-size:11px;color:#8feaff;letter-spacing:2px">DISTANCE</div>
+<div id="fitDistance" style="font-family:'Orbitron';font-size:36px;font-weight:800;color:#fff;margin-top:6px;text-shadow:0 0 10px #00e5ff">0.00 m</div>
+</div>
+<div style="background:rgba(0,50,100,0.5);border:1px solid #00e5ff;border-radius:16px;padding:16px;text-align:center;box-shadow:0 0 16px rgba(0,200,255,0.3)">
+<div style="font-family:'Orbitron';font-size:11px;color:#8feaff;letter-spacing:2px">SPEED</div>
+<div id="fitSpeed" style="font-family:'Orbitron';font-size:36px;font-weight:800;color:#fff;margin-top:6px;text-shadow:0 0 10px #00e5ff">0.0 km/h</div>
+</div>
+<div style="background:rgba(0,50,100,0.5);border:1px solid #00e5ff;border-radius:16px;padding:16px;text-align:center;box-shadow:0 0 16px rgba(0,200,255,0.3)">
+<div style="font-family:'Orbitron';font-size:11px;color:#8feaff;letter-spacing:2px">PACE</div>
+<div id="fitPace" style="font-family:'Orbitron';font-size:36px;font-weight:800;color:#fff;margin-top:6px;text-shadow:0 0 10px #00e5ff">0'00"</div>
+</div>
+</div>
+<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:16px;width:100%">
+<div style="background:rgba(0,50,100,0.5);border:1px solid #00e5ff;border-radius:16px;padding:16px;text-align:center;box-shadow:0 0 16px rgba(0,200,255,0.3)">
+<div style="font-family:'Orbitron';font-size:11px;color:#8feaff;letter-spacing:2px">TIME</div>
+<div id="fitTime" style="font-family:'Orbitron';font-size:36px;font-weight:800;color:#fff;margin-top:6px;text-shadow:0 0 10px #00e5ff">00:00</div>
+</div>
+<div style="background:rgba(0,50,100,0.5);border:1px solid #00e5ff;border-radius:16px;padding:16px;text-align:center;box-shadow:0 0 16px rgba(0,200,255,0.3)">
+<div style="font-family:'Orbitron';font-size:11px;color:#8feaff;letter-spacing:2px">CALORIE</div>
+<div id="fitCalorie" style="font-family:'Orbitron';font-size:36px;font-weight:800;color:#fff;margin-top:6px;text-shadow:0 0 10px #00e5ff">0 kcal</div>
+</div>
+</div>
+<div style="display:flex;gap:12px;width:100%;margin-top:10px">
+<button onclick="startFitness()" style="flex:1;padding:14px;background:linear-gradient(180deg,#00ffcc,#00a888);color:#000;font-weight:800;border-radius:12px;border:none;box-shadow:0 0 16px rgba(0,255,204,0.5)">START</button>
+<button onclick="pauseFitness()" style="flex:1;padding:14px;background:linear-gradient(180deg,#ffcc00,#cc9900);color:#000;font-weight:800;border-radius:12px;border:none;box-shadow:0 0 16px rgba(255,204,0,0.5)">PAUSE</button>
+<button onclick="stopFitness()" style="flex:1;padding:14px;background:linear-gradient(180deg,#ff3b30,#aa2218);color:#fff;font-weight:800;border-radius:12px;border:none;box-shadow:0 0 16px rgba(255,59,48,0.5)">STOP</button>
+</div>
+<button onclick="closeFitnessPage()" style="width:100%;padding:14px;background:rgba(0,60,90,0.6);border:1px solid #00e5ff;border-radius:12px;color:#aef4ff;font-weight:800;cursor:pointer">BACK</button>
+</div>
+</div>
 <div id="connectorsModal" style="position:fixed;inset:0;background:rgba(0,10,20,.92);z-index:10000;display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px">
 <div style="width:90%;max-width:380px;background:linear-gradient(160deg,rgba(0,90,175,.6),rgba(0,35,90,.5));border:1px solid #00e5ff;border-radius:20px;padding:24px;box-shadow:0 0 30px rgba(0,200,255,.5);text-align:center">
 <h3 style="font-family:'Orbitron';color:#eafcff;letter-spacing:3px;margin-top:0">PLUGIN</h3>
@@ -247,7 +290,20 @@ requestAnimationFrame(anim);
 </section>
 <div id="toast"></div>
 <script src="loader.js?v=10"></script>
-<script src="app.js?v=37"></script>
+<script src="app.js?v=38"></script>
+<script>
+window.openFitnessPage = function(){
+  var p = document.getElementById('fitnessPanel');
+  if(p) p.style.display = 'flex';
+};
+window.closeFitnessPage = function(){
+  var p = document.getElementById('fitnessPanel');
+  if(p) p.style.display = 'none';
+};
+window.startFitness = function(){};
+window.pauseFitness = function(){};
+window.stopFitness = function(){};
+</script>
 <style>
 #miniCore{position:fixed;left:16px;bottom:92px;width:52px;height:52px;border-radius:50%;z-index:9999;cursor:pointer;background:radial-gradient(circle,#fff 0%,#dffaff 22%,rgba(0,229,255,.9) 48%,rgba(0,120,255,.25) 70%,rgba(0,120,255,0) 78%);box-shadow:0 0 22px #00c8ff,0 0 44px rgba(0,180,255,.6);mix-blend-mode:screen;opacity:0;pointer-events:none;transition:opacity .4s;animation:miniPulse 2.4s ease-in-out infinite}
 #miniCore.show{opacity:1;pointer-events:auto}
