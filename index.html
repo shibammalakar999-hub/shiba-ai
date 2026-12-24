@@ -373,7 +373,7 @@ window.startFitness = function(){
   }
   fitTimer = setInterval(function(){
     fitSeconds++;
-    fitCals += 0.05;
+    fitCals = totalDistKm * 60;
     let m = Math.floor(fitSeconds / 60);
     let s = fitSeconds % 60;
     document.getElementById('fitTime').textContent = (m < 10 ? '0' + m : m) + ':' + (s < 10 ? '0' + s : s);
