@@ -517,13 +517,17 @@ if(opens!==closes)throw new Error(path+": script tag mismatch "+opens+"/"+closes
 async function githubMode(task){
 const box=add("GitHub theke code porchi...","ai");
 try{
+const permanentRule="Ekta sthayi niyom jog koro, sob code change er age eta manbe. Notun change korte giye purono thik thaka kono system bodlano jabe na. Jodi bodlatei hoy, age nije emon vabe fix korbe jate purono ta na vange. Tao na hole apply korbe na, age amake janabe ki change hobe, kon purono jinis e effect porbe, amar permission pele tobei apply korbe. Prottek change er age vebe dekhbe ager kon kon kaj e effect porte pare, segulo check kore tobei commit korbe. Ei niyom ta localStorage e rekhe prottek code change er somoy code banano model ke pathabe, jate mas ba bochor poreo mone thake. Purono code bodlabe na, seshe </body> er age script bosiye koro. Onno kichu change koro na.";
+try{ localStorage.setItem('shiba_permanent_rule', permanentRule); }catch(e){}
 if(!ghToken()){box.textContent="Token na dile commit korte parbo na, Shibam sir.";return;}
 let files={};
 for(const p of GH_FILES){try{files[p]=await ghGet(p);}catch(e){}}
 let error="",plan=null,newTexts=null;
 for(let attempt=1;attempt<=3;attempt++){
 box.textContent="Code banachhi... try "+attempt+"/3";
-let prompt="You are editing Shibam's own web app Shiba AI. Task: "+task+"\n";
+let permRule = '';
+try { permRule = localStorage.getItem('shiba_permanent_rule') || ''; } catch(e) {}
+let prompt="You are editing Shibam's own web app Shiba AI. Permanent System Rule: " + permRule + "\nTask: "+task+"\n";
 prompt+="Reply ONLY JSON: {\"summary\":\"short Bangla summary of changes\",\"edits\":[{\"path\":\"index.html\",\"find\":\"exact old text\",\"replace\":\"new text\"}]}\n";
 prompt+="Rules: find must be copied EXACTLY from the file below and appear once. Keep edits small. Never remove existing features. Never put any API key or token in code. If a JS/CSS file changes, also edit index.html to bump its ?v= number by 1.\n";
 if(error)prompt+="Previous attempt failed: "+error+" Fix it.\n";
