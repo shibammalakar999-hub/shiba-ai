@@ -313,3 +313,108 @@ c.msgs.push({role:"model",parts:[{text:clean}],time:stamp()});save();
 }catch(e){box.textContent="Error: "+e.message;}
 chat.scrollTop=chat.scrollHeight;
 }
+/* ===== SHIBA GITHUB MODE ===== */
+const GH_REPO="shibammalakar999-hub/shiba-ai";
+const GH_FILES=["index.html","app.js","style.css"];
+function ghToken(){
+let t=localStorage.getItem("shiba_gh");
+if(!t){t=prompt("Paste your GitHub token:");if(t)localStorage.setItem("shiba_gh",t.trim());}
+return t;
+}
+function b64decode(s){return decodeURIComponent(escape(atob(s.replace(/\n/g,""))));}
+function b64encode(s){return btoa(unescape(encodeURIComponent(s)));}
+async function ghGet(path){
+const r=await fetch("https://api.github.com/repos/"+GH_REPO+"/contents/"+path,{
+headers:{Authorization:"Bearer "+ghToken(),Accept:"application/vnd.github+json"}});
+if(!r.ok)throw new Error("GitHub read "+path+" failed: "+r.status);
+const d=await r.json();
+return {path:path,sha:d.sha,text:b64decode(d.content)};
+}
+async function ghPut(path,text,sha,msg){
+const r=await fetch("https://api.github.com/repos/"+GH_REPO+"/contents/"+path,{
+method:"PUT",
+headers:{Authorization:"Bearer "+ghToken(),Accept:"application/vnd.github+json","Content-Type":"application/json"},
+body:JSON.stringify({message:msg,content:b64encode(text),sha:sha})});
+if(!r.ok)throw new Error("GitHub commit "+path+" failed: "+r.status+" "+(await r.text()).slice(0,150));
+return r.json();
+}
+async function askGeminiJSON(prompt){
+const url="https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key="+key;
+const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},
+body:JSON.stringify({contents:[{parts:[{text:prompt}]}],
+generationConfig:{responseMimeType:"application/json",maxOutputTokens:8192}})});
+if(!r.ok)throw new Error("Gemini "+r.status+": "+(await r.text()).slice(0,150));
+const d=await r.json();
+return JSON.parse(d.candidates[0].content.parts.map(p=>p.text||"").join(""));
+}
+function checkCode(path,text){
+if(path.endsWith(".js")){new Function(text);}
+if(path.endsWith(".html")){
+if(!text.includes("</html>"))throw new Error(path+": </html> missing");
+const opens=(text.match(/<script/g)||[]).length,closes=(text.match(/<\/script>/g)||[]).length;
+if(opens!==closes)throw new Error(path+": script tag mismatch "+opens+"/"+closes);
+}
+}
+async function githubMode(task){
+const box=add("GitHub theke code porchi...","ai");
+try{
+if(!ghToken()){box.textContent="Token na dile commit korte parbo na, Shibam sir.";return;}
+let files={};
+for(const p of GH_FILES){try{files[p]=await ghGet(p);}catch(e){}}
+let error="",plan=null,newTexts=null;
+for(let attempt=1;attempt<=3;attempt++){
+box.textContent="Code banachhi... try "+attempt+"/3";
+let prompt="You are editing Shibam's own web app Shiba AI. Task: "+task+"\n";
+prompt+="Reply ONLY JSON: {\"summary\":\"short Bangla summary of changes\",\"edits\":[{\"path\":\"index.html\",\"find\":\"exact old text\",\"replace\":\"new text\"}]}\n";
+prompt+="Rules: find must be copied EXACTLY from the file below and appear once. Keep edits small. Never remove existing features. Never put any API key or token in code. If a JS/CSS file changes, also edit index.html to bump its ?v= number by 1.\n";
+if(error)prompt+="Previous attempt failed: "+error+" Fix it.\n";
+for(const p in files)prompt+="\n===== FILE: "+p+" =====\n"+files[p].text+"\n";
+plan=await askGeminiJSON(prompt);
+try{
+newTexts={};
+for(const e of plan.edits){
+if(!files[e.path])throw new Error("Unknown file "+e.path);
+const cur=newTexts[e.path]!==undefined?newTexts[e.path]:files[e.path].text;
+const count=cur.split(e.find).length-1;
+if(count!==1)throw new Error(e.path+": find text found "+count+" times, must be exactly 1. find starts: "+e.find.slice(0,80));
+newTexts[e.path]=cur.replace(e.find,e.replace);
+}
+for(const p in newTexts)checkCode(p,newTexts[p]);
+error="";break;
+}catch(e){error=e.message;plan=null;}
+}
+if(!plan){box.textContent="3 bar try koreo thik code banate parlam na. Error: "+error;return;}
+box.textContent=plan.summary+"\n\nFiles: "+Object.keys(newTexts).join(", ")+"\nCommit korbo?";
+const yes=document.createElement("button");yes.textContent="✅ APPLY";
+const no=document.createElement("button");no.textContent="❌ CANCEL";
+[yes,no].forEach(b=>{b.style.cssText="margin:10px 8px 0 0;padding:10px 18px;border-radius:20px;border:1px solid #00e5ff;background:rgba(0,60,90,.7);color:#aef4ff;font-weight:700";box.appendChild(b);});
+no.onclick=()=>{box.textContent="Cancel kore dilam, kichu bodlay ni.";};
+yes.onclick=async()=>{
+yes.disabled=no.disabled=true;
+try{
+box.textContent="Commit korchi...";
+for(const p in newTexts){
+await ghPut(p,newTexts[p],files[p].sha,"Shiba: "+task.slice(0,60));
+const verify=await ghGet(p);
+if(verify.text!==newTexts[p])throw new Error(p+" verify failed");
+checkCode(p,verify.text);
+}
+box.textContent="✅ Done, Shibam sir. Commit hoye geche ar check o korechi. App ta bondho kore abar kholo, change dekhte pabe. GitHub Pages update hote 1 minute lagte pare.";
+}catch(e){box.textContent="Commit error: "+e.message;}
+chat.scrollTop=chat.scrollHeight;
+};
+}catch(e){box.textContent="Error: "+e.message;}
+chat.scrollTop=chat.scrollHeight;
+}
+const _origSend=send;
+send=async function(){
+const input=document.getElementById("text");
+const text=input.value.trim();
+if(/^code:/i.test(text)){
+input.value="";
+add(text,"me",stamp());
+await githubMode(text.replace(/^code:/i,"").trim());
+return;
+}
+return _origSend();
+};
