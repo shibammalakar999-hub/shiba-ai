@@ -8,7 +8,7 @@
 <title>Shiba AI</title>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="loader.css?v=13">
-<link rel="stylesheet" href="style.css?v=32">
+<link rel="stylesheet" href="style.css?v=33">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
@@ -220,7 +220,7 @@ requestAnimationFrame(anim);
 <button onclick="renderFitnessDailyGraph()" style="padding:3px 6px;font-size:8px;background:rgba(0,229,255,0.3);border:1px solid #00e5ff;border-radius:4px;color:#fff;cursor:pointer">Daily</button>
 <button onclick="renderFitnessWeeklyGraph()" style="padding:3px 6px;font-size:8px;background:rgba(0,50,100,0.5);border:1px solid #00e5ff;border-radius:4px;color:#aef4ff;cursor:pointer">Weekly</button>
 <button onclick="renderFitnessMonthlyGraph()" style="padding:3px 6px;font-size:8px;background:rgba(0,50,100,0.5);border:1px solid #00e5ff;border-radius:4px;color:#aef4ff;cursor:pointer">Monthly</button>
-<button style="padding:3px 6px;font-size:8px;background:rgba(0,50,100,0.5);border:1px solid #00e5ff;border-radius:4px;color:#aef4ff;cursor:pointer">Yearly</button>
+<button onclick="renderFitnessYearlyGraph()" style="padding:3px 6px;font-size:8px;background:rgba(0,50,100,0.5);border:1px solid #00e5ff;border-radius:4px;color:#aef4ff;cursor:pointer">Yearly</button>
 </div>
 </div>
 <canvas id="fitGraphCanvas" style="width:100%;height:120px;display:block;background:rgba(0,10,25,0.6);border-radius:8px;border:1px solid rgba(0,229,255,0.3)"></canvas>
@@ -498,6 +498,49 @@ window.renderFitnessWeeklyGraph = function(){
     ctx.fillStyle = '#fff';
     ctx.font = '8px Orbitron';
     ctx.fillText(d.name, x, h - 8);
+  });
+};
+window.renderFitnessYearlyGraph = function(){
+  var canvas = document.getElementById('fitGraphCanvas');
+  if(!canvas) return;
+  var ctx = canvas.getContext('2d');
+  var w = canvas.width = canvas.clientWidth || 300;
+  var h = canvas.height = canvas.clientHeight || 120;
+  ctx.clearRect(0, 0, w, h);
+  var history = [];
+  try{ history = JSON.parse(localStorage.getItem('shiba_fitness_history')) || []; }catch(e){}
+  var years = [];
+  for(var i = 4; i >= 0; i--){
+    var yNum = new Date().getFullYear() - i;
+    var totalDist = 0;
+    history.forEach(function(item){
+      var itemDateStr = item.date || item.timestamp;
+      if(itemDateStr){
+        var parsedDate = new Date(itemDateStr);
+        if(!isNaN(parsedDate) && parsedDate.getFullYear() === yNum){
+          var val = parseFloat(item.distance) || 0;
+          totalDist += val;
+        }
+      }
+    });
+    years.push({name: String(yNum), dist: totalDist});
+  }
+  var maxDist = 1;
+  years.forEach(function(y){ if(y.dist > maxDist) maxDist = y.dist; });
+  var barWidth = (w - 20) / 5;
+  years.forEach(function(y, idx){
+    var x = 10 + idx * barWidth + barWidth * 0.15;
+    var bw = barWidth * 0.7;
+    var bh = (y.dist / maxDist) * (h - 35);
+    var yPos = h - 20 - bh;
+    ctx.fillStyle = '#ff3b30';
+    ctx.shadowColor = '#ff3b30';
+    ctx.shadowBlur = 8;
+    ctx.fillRect(x, yPos, bw, bh);
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = '#fff';
+    ctx.font = '8px Orbitron';
+    ctx.fillText(y.name, x, h - 8);
   });
 };
 window.renderFitnessMonthlyGraph = function(){
