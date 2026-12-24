@@ -8,7 +8,7 @@
 <title>Shiba AI</title>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="loader.css?v=13">
-<link rel="stylesheet" href="style.css?v=26">
+<link rel="stylesheet" href="style.css?v=27">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
@@ -290,7 +290,7 @@ requestAnimationFrame(anim);
 </section>
 <div id="toast"></div>
 <script src="loader.js?v=10"></script>
-<script src="app.js?v=38"></script>
+<script src="app.js?v=39"></script>
 <script>
 window.openFitnessPage = function(){
   var p = document.getElementById('fitnessPanel');
@@ -300,9 +300,40 @@ window.closeFitnessPage = function(){
   var p = document.getElementById('fitnessPanel');
   if(p) p.style.display = 'none';
 };
-window.startFitness = function(){};
-window.pauseFitness = function(){};
-window.stopFitness = function(){};
+let fitTimer = null, fitSeconds = 0, fitRunning = false, fitDist = 0, fitStepsCount = 0, fitCals = 0;
+window.startFitness = function(){
+  if(fitRunning) return;
+  fitRunning = true;
+  fitTimer = setInterval(function(){
+    fitSeconds++;
+    fitDist += 1.2;
+    fitStepsCount += 2;
+    fitCals += 0.08;
+    let m = Math.floor(fitSeconds / 60);
+    let s = fitSeconds % 60;
+    document.getElementById('fitTime').textContent = (m < 10 ? '0' + m : m) + ':' + (s < 10 ? '0' + s : s);
+    document.getElementById('fitDistance').textContent = fitDist.toFixed(2) + ' m';
+    document.getElementById('fitSteps').textContent = fitStepsCount;
+    document.getElementById('fitCalorie').textContent = Math.round(fitCals) + ' kcal';
+    document.getElementById('fitSpeed').textContent = '4.2 km/h';
+    document.getElementById('fitPace').textContent = "5'32\"";
+  }, 1000);
+};
+window.pauseFitness = function(){
+  fitRunning = false;
+  clearInterval(fitTimer);
+};
+window.stopFitness = function(){
+  fitRunning = false;
+  clearInterval(fitTimer);
+  fitSeconds = 0; fitDist = 0; fitStepsCount = 0; fitCals = 0;
+  document.getElementById('fitTime').textContent = '00:00';
+  document.getElementById('fitDistance').textContent = '0.00 m';
+  document.getElementById('fitSteps').textContent = '0';
+  document.getElementById('fitCalorie').textContent = '0 kcal';
+  document.getElementById('fitSpeed').textContent = '0.0 km/h';
+  document.getElementById('fitPace').textContent = "0'00\"";
+};
 </script>
 <style>
 #miniCore{position:fixed;left:16px;bottom:92px;width:52px;height:52px;border-radius:50%;z-index:9999;cursor:pointer;background:radial-gradient(circle,#fff 0%,#dffaff 22%,rgba(0,229,255,.9) 48%,rgba(0,120,255,.25) 70%,rgba(0,120,255,0) 78%);box-shadow:0 0 22px #00c8ff,0 0 44px rgba(0,180,255,.6);mix-blend-mode:screen;opacity:0;pointer-events:none;transition:opacity .4s;animation:miniPulse 2.4s ease-in-out infinite}
