@@ -457,13 +457,25 @@ chat.scrollTop=chat.scrollHeight;
 }
 async function handleGmailCommand(text) {
   const low = text.toLowerCase();
+  const gmailKeywords = ['mail', 'gmail', 'email', 'inbox', 'message', 'send', 'read', 'write', 'add', 'khojo', 'khuj', 'por', 'pathao', 'delete'];
+  const isGmailQuery = gmailKeywords.some(k => low.includes(k));
+  if (!isGmailQuery) return false;
+
   let accounts = [];
   try { accounts = JSON.parse(localStorage.getItem('shiba_gmail_accounts')) || []; } catch(e) {}
   if (accounts.length === 0) {
     add("Kono Gmail account connect kora nei, Shibam sir. Connector theke connect kore nin.", "ai", stamp());
     return true;
   }
-  
+
+  let targetAccounts = accounts;
+  for (const acc of accounts) {
+    if (low.includes(acc.email.toLowerCase())) {
+      targetAccounts = [acc];
+      break;
+    }
+  }
+
   async function refreshTokenIfNeeded(acc) {
     return new Promise((resolve) => {
       const client = google.accounts.oauth2.initTokenClient({
@@ -499,51 +511,43 @@ async function handleGmailCommand(text) {
     return res;
   }
 
-  if (low.includes('mail khuj') || low.includes('search mail') || low.includes('email khuj')) {
-    add(text, "me", stamp());
-    const box = add("Duita account ei mail khojacche...", "ai");
-    let allMails = [];
-    for (const acc of accounts) {
-      try {
-        const r = await gmailFetch('https://www.googleapis.com/gmail/v1/users/me/messages?maxResults=5', {}, acc);
-        const data = await r.json();
-        if (data.messages) {
-          for (const m of data.messages) {
-            const dr = await gmailFetch('https://www.googleapis.com/gmail/v1/users/me/messages/' + m.id + '?format=metadata&metadataHeaders=Subject&metadataHeaders=From&metadataHeaders=Date', {}, acc);
-            const msgData = await dr.json();
-            const headers = msgData.payload.headers || [];
-            const subject = (headers.find(h => h.name === 'Subject') || {}).value || 'No Subject';
-            const sender = (headers.find(h => h.name === 'From') || {}).value || 'Unknown';
-            const date = (headers.find(h => h.name === 'Date') || {}).value || '';
-            allMails.push({ account: acc.email, subject: subject, sender: sender, date: date });
-          }
-        }
-      } catch(e) {
-        console.error(e);
-      }
-    }
-    if (allMails.length === 0) {
-      box.textContent = "Kono mail pawa jayni, Shibam sir.";
-    } else {
-      let txt = "Pawa geche " + allMails.length + " ti mail:\n";
-      allMails.forEach((m, i) => {
-        txt += (i+1) + ". Account: " + m.account + "\n   From: " + m.sender + "\n   Subject: " + m.subject + "\n   Date: " + m.date + "\n\n";
-      });
-      box.textContent = txt.trim();
-    }
-    chat.scrollTop = chat.scrollHeight;
-    return true;
-  }
+  add(text, "me", stamp());
+  const box = add("Gmail a query cholche...", "ai");
 
-  if (low.includes('mail por') || low.includes('read mail') || low.includes('email por')) {
-    add(text, "me", stamp());
-    const box = add("Latest mail porchi...", "ai");
-    try {
-      const acc = accounts[0];
+  try {
+    if (low.includes('koyta') || low.includes('kotota') || low.includes('how many') || low.includes('total')) {
+      let totalCount = 0;
+      for (const acc of targetAccounts) {
+        let q = low.includes('unread') ? 'is:unread' : '';
+        let pageToken = '';
+        do {
+          let url = 'https://www.googleapis.com/gmail/v1/users/me/messages?maxResults=100';
+          if (q) url += '&q=' + encodeURIComponent(q);
+          if (pageToken) url += '&pageToken=' + pageToken;
+          const r = await gmailFetch(url, {}, acc);
+          const data = await r.json();
+          if (data.messages) totalCount += data.messages.length;
+          pageToken = data.nextPageToken;
+        } while (pageToken);
+      }
+      box.textContent = "Mot " + totalCount + " ti mail pawa geche, Shibam sir.";
+      chat.scrollTop = chat.scrollHeight;
+      return true;
+    }
+
+    if (low.includes('mail path') || low.includes('send mail') || low.includes('pathao')) {
+      box.textContent = "Mail pathanor jonno kake pathaben ebong subject/body ki, ektu detail e bolun jemon: 'mail pathao test@gmail.com subject Hi message Hello'";
+      chat.scrollTop = chat.scrollHeight;
+      return true;
+    }
+
+    if (low.includes('mail por') || low.includes('read mail') || low.includes('email por')) {
+      const acc = targetAccounts[0];
       const r = await gmailFetch('https://www.googleapis.com/gmail/v1/users/me/messages?maxResults=1', {}, acc);
       const data = await r.json();
       if (!data.messages || data.messages.length === 0) {
         box.textContent = "Kono mail nei.";
+        chat.scrollTop = chat.scrollHeight;
         return true;
       }
       const mId = data.messages[0].id;
@@ -554,60 +558,59 @@ async function handleGmailCommand(text) {
       const sender = (headers.find(h => h.name === 'From') || {}).value || 'Unknown';
       const snippet = msgData.snippet || '';
       box.textContent = "Account: " + acc.email + "\nFrom: " + sender + "\nSubject: " + subject + "\n\nBody: " + snippet;
-    } catch(e) {
-      box.textContent = "Error: " + e.message;
+      chat.scrollTop = chat.scrollHeight;
+      return true;
     }
-    chat.scrollTop = chat.scrollHeight;
-    return true;
-  }
 
-  if (low.includes('mail path') || low.includes('send mail') || low.includes('pathao')) {
-    add(text, "me", stamp());
-    const box = add("Mail pathanor age permission nicchi...\nKake pathaben ebong ki message? Prothome amake detail e bolun, jemon: 'mail pathao test@gmail.com subject Hi message Hello'");
-    chat.scrollTop = chat.scrollHeight;
-    return true;
-  }
-
-  if (low.includes('mail delete') || low.includes('delete mail') || low.includes('delete')) {
-    add(text, "me", stamp());
-    const box = add("Trash e pathanor age mail khojacche...");
-    try {
-      const acc = accounts[0];
-      const r = await gmailFetch('https://www.googleapis.com/gmail/v1/users/me/messages?maxResults=3', {}, acc);
-      const data = await r.json();
-      if (!data.messages || data.messages.length === 0) {
-        box.textContent = "Delete korar moto kono mail nei.";
-        return true;
-      }
-      box.textContent = data.messages.length + " ti mail pawa geche. Apni ki egulo trash e pathate chan? Ha bolle trash e pathabo.";
-    } catch(e) {
-      box.textContent = "Error: " + e.message;
-    }
-    chat.scrollTop = chat.scrollHeight;
-    return true;
-  }
-
-  if (low === 'ha' || low === 'yes') {
-    add(text, "me", stamp());
-    const box = add("Trash e pathano hocche...");
-    try {
-      const acc = accounts[0];
-      const r = await gmailFetch('https://www.googleapis.com/gmail/v1/users/me/messages?maxResults=1', {}, acc);
-      const data = await r.json();
-      if (data.messages && data.messages.length > 0) {
-        await gmailFetch('https://www.googleapis.com/gmail/v1/users/me/messages/' + data.messages[0].id + '/trash', {method: 'POST'}, acc);
-        box.textContent = "Successfully trash e pathano hoyeche, Shibam sir.";
+    let queryParts = [];
+    if (low.includes('unread')) queryParts.push('is:unread');
+    
+    const dateMatch = text.match(/(\d{4}[-/]\d{1,2}[-/]\d{1,2})/);
+    if (dateMatch) {
+      const dStr = dateMatch[1].replace(/\//g, '-');
+      if (low.includes('after') || low.includes('pore') || low.includes('theke')) {
+        queryParts.push('after:' + dStr);
+      } else if (low.includes('before') || low.includes('age')) {
+        queryParts.push('before:' + dStr);
       } else {
-        box.textContent = "Kono mail nei.";
+        queryParts.push('after:' + dStr);
       }
-    } catch(e) {
-      box.textContent = "Error: " + e.message;
     }
-    chat.scrollTop = chat.scrollHeight;
-    return true;
-  }
 
-  return false;
+    let finalQuery = queryParts.join(' ');
+    let allMails = [];
+    for (const acc of targetAccounts) {
+      let url = 'https://www.googleapis.com/gmail/v1/users/me/messages?maxResults=5';
+      if (finalQuery) url += '&q=' + encodeURIComponent(finalQuery);
+      const r = await gmailFetch(url, {}, acc);
+      const data = await r.json();
+      if (data.messages) {
+        for (const m of data.messages) {
+          const dr = await gmailFetch('https://www.googleapis.com/gmail/v1/users/me/messages/' + m.id + '?format=metadata&metadataHeaders=Subject&metadataHeaders=From&metadataHeaders=Date', {}, acc);
+          const msgData = await dr.json();
+          const headers = msgData.payload.headers || [];
+          const subject = (headers.find(h => h.name === 'Subject') || {}).value || 'No Subject';
+          const sender = (headers.find(h => h.name === 'From') || {}).value || 'Unknown';
+          const date = (headers.find(h => h.name === 'Date') || {}).value || '';
+          allMails.push({ account: acc.email, subject: subject, sender: sender, date: date });
+        }
+      }
+    }
+
+    if (allMails.length === 0) {
+      box.textContent = "Kono mail pawa jayni, Shibam sir.";
+    } else {
+      let txt = "Pawa geche " + allMails.length + " ti mail:\n";
+      allMails.forEach((m, i) => {
+        txt += (i+1) + ". Account: " + m.account + "\n   From: " + m.sender + "\n   Subject: " + m.subject + "\n   Date: " + m.date + "\n\n";
+      });
+      box.textContent = txt.trim();
+    }
+  } catch(e) {
+    box.textContent = "Error: " + e.message;
+  }
+  chat.scrollTop = chat.scrollHeight;
+  return true;
 }
 
 const _origSend=send;
