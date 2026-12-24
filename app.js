@@ -331,7 +331,9 @@ throw new Error("Ekhon server busy ache, ektu pore abar bolo.");
 }
 async function send(){
 const input=document.getElementById("text");
-const text=input.value.trim();if(!text)return;
+const text=input.value.trim();
+const hasAtt = window.attachedFiles && window.attachedFiles.length > 0;
+if(!text && !hasAtt)return;
 const lowText=text.toLowerCase();
 if(lowText.startsWith("note koro")||lowText.startsWith("note:")){
 const noteText=text.replace(/^note koro/i,"").replace(/^note:/i,"").trim();
