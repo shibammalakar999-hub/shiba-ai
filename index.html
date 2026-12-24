@@ -8,7 +8,7 @@
 <title>Shiba AI</title>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="loader.css?v=13">
-<link rel="stylesheet" href="style.css?v=36">
+<link rel="stylesheet" href="style.css?v=37">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
@@ -222,7 +222,7 @@ requestAnimationFrame(anim);
 <button onclick="renderFitnessYearlyGraph()" style="padding:4px 7px;font-size:9px;background:rgba(0,50,100,0.5);border:1px solid #00e5ff;border-radius:4px;color:#aef4ff;cursor:pointer">Yearly</button>
 </div>
 <div style="display:flex;gap:3px">
-<button onclick="renderFitnessStepsGraph&&renderFitnessStepsGraph()" style="padding:4px 7px;font-size:9px;background:rgba(0,50,100,0.5);border:1px solid #00e5ff;border-radius:4px;color:#aef4ff;cursor:pointer">Steps</button>
+<button onclick="renderFitnessStepsGraph()" style="padding:4px 7px;font-size:9px;background:rgba(0,50,100,0.5);border:1px solid #00e5ff;border-radius:4px;color:#aef4ff;cursor:pointer">Steps</button>
 <button onclick="renderFitnessDistanceGraph&&renderFitnessDistanceGraph()" style="padding:4px 7px;font-size:9px;background:rgba(0,50,100,0.5);border:1px solid #00e5ff;border-radius:4px;color:#aef4ff;cursor:pointer">Distance</button>
 <button onclick="renderFitnessCaloriesGraph&&renderFitnessCaloriesGraph()" style="padding:4px 7px;font-size:9px;background:rgba(0,50,100,0.5);border:1px solid #00e5ff;border-radius:4px;color:#aef4ff;cursor:pointer">Calories</button>
 <button onclick="renderFitnessPaceGraph&&renderFitnessPaceGraph()" style="padding:4px 7px;font-size:9px;background:rgba(0,50,100,0.5);border:1px solid #00e5ff;border-radius:4px;color:#aef4ff;cursor:pointer">Pace</button>
@@ -413,7 +413,8 @@ window.stopFitness = function(){
         distance: totalDistKm.toFixed(2) + ' km',
         time: timeStr,
         speed: speedVal,
-        pace: paceVal
+        pace: paceVal,
+        steps: fitStepsCount
       });
       localStorage.setItem('shiba_fitness_history', JSON.stringify(history));
     }catch(e){}
@@ -612,6 +613,48 @@ window.renderFitnessMonthlyGraph = function(){
     ctx.fillStyle = '#fff';
     ctx.font = '6px Orbitron';
     ctx.fillText(m.name, x, h - 8);
+  });
+};
+window.renderFitnessStepsGraph = function(){
+  var canvas = document.getElementById('fitGraphCanvas');
+  if(!canvas) return;
+  var ctx = canvas.getContext('2d');
+  var w = canvas.width = canvas.clientWidth || 300;
+  var h = canvas.height = canvas.clientHeight || 120;
+  ctx.clearRect(0, 0, w, h);
+  var history = [];
+  try{ history = JSON.parse(localStorage.getItem('shiba_fitness_history')) || []; }catch(e){}
+  var days = [];
+  for(var i = 6; i >= 0; i--){
+    var d = new Date();
+    d.setDate(d.getDate() - i);
+    var ds = d.toLocaleDateString();
+    var name = d.toLocaleDateString('en', {weekday:'short'});
+    var totalSteps = 0;
+    history.forEach(function(item){
+      if(item.date === ds || (item.timestamp && item.timestamp.indexOf(ds) !== -1)){
+        var val = parseInt(item.steps) || 0;
+        totalSteps += val;
+      }
+    });
+    days.push({name: name, steps: totalSteps});
+  }
+  var maxSteps = 1;
+  days.forEach(function(d){ if(d.steps > maxSteps) maxSteps = d.steps; });
+  var barWidth = (w - 30) / 7;
+  days.forEach(function(d, idx){
+    var x = 15 + idx * barWidth + barWidth * 0.15;
+    var bw = barWidth * 0.7;
+    var bh = (d.steps / maxSteps) * (h - 35);
+    var y = h - 20 - bh;
+    ctx.fillStyle = '#00ffcc';
+    ctx.shadowColor = '#00ffcc';
+    ctx.shadowBlur = 8;
+    ctx.fillRect(x, y, bw, bh);
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = '#fff';
+    ctx.font = '8px Orbitron';
+    ctx.fillText(d.name, x, h - 8);
   });
 };
 window.renderFitnessDistanceGraph = function(){
