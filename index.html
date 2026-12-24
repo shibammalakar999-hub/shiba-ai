@@ -324,7 +324,7 @@ window.closeFitnessPage = function(){
   if(p) p.style.display = 'none';
 };
 let fitTimer = null, fitSeconds = 0, fitRunning = false, fitDist = 0, fitStepsCount = 0, fitCals = 0;
-let watchId = null, lastCoords = null, totalDistKm = 0, lastAccel = {x:0, y:0, z:0};
+let watchId = null, lastCoords = null, totalDistKm = 0, lastAccel = {x:0, y:0, z:0}, lastTimeTracker = null;
 function calcDist(lat1, lon1, lat2, lon2){
   var R = 6371;
   var dLat = (lat2 - lat1) * 3.14159 / 180;
@@ -367,10 +367,18 @@ window.startFitness = function(){
       lastCoords = crd;
       var distEl = document.getElementById('fitDistance');
       if(distEl) distEl.textContent = totalDistKm.toFixed(2) + ' km';
-      if(crd.speed !== null && crd.speed !== undefined){
+      if(crd.speed !== null && crd.speed !== undefined && !isNaN(crd.speed)){
         var speedEl = document.getElementById('fitSpeed');
         if(speedEl) speedEl.textContent = (crd.speed * 3.6).toFixed(1) + ' km/h';
+      } else if(lastCoords && lastTimeTracker){
+        var timeDiffSec = (Date.now() - lastTimeTracker) / 1000;
+        if(timeDiffSec > 0 && d > 0){
+          var speedKmh = (d / (timeDiffSec / 3600));
+          var speedEl = document.getElementById('fitSpeed');
+          if(speedEl) speedEl.textContent = speedKmh.toFixed(1) + ' km/h';
+        }
       }
+      lastTimeTracker = Date.now();
     }, function(err){},
     {enableHighAccuracy: true, maximumAge: 0, timeout: 10000});
   }
