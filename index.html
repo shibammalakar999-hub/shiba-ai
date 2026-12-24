@@ -454,8 +454,9 @@ window.openFitnessHistory = function(){
       history.forEach(item => {
         html += '<div style="background:rgba(100,0,0,0.4);border:1px solid #ff4444;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:4px">' +
           '<div style="font-size:11px;color:#ffa8a8">Date: ' + (item.date || item.timestamp) + '</div>' +
-          '<div style="display:flex;justify-content:space-between;font-weight:700;font-family:\'Orbitron\';font-size:13px;color:#fff"><span>Dist: ' + item.distance + '</span><span>Time: ' + item.time + '</span></div>' +
-          '<div style="display:flex;justify-content:space-between;font-size:12px;color:#ffcccc"><span>Speed: ' + (item.speed || '0.0 km/h') + '</span><span>Pace: ' + (item.pace || "0'00\"") + '</span></div>' +
+          '<div style="display:flex;justify-content:space-between;font-weight:700;font-family:Orbitron;font-size:13px;color:#fff"><span>Dist: ' + item.distance + '</span><span>Time: ' + item.time + '</span></div>' +
+          '<div style="display:flex;justify-content:space-between;font-size:12px;color:#ffcccc"><span>Steps: ' + (item.steps || 0) + '</span><span>Cals: ' + (item.calories || '0 kcal') + '</span></div>' +
+          '<div style="display:flex;justify-content:space-between;font-size:12px;color:#ffcccc"><span>Speed: ' + (item.speed || '0.0 km/h') + '</span><span>Pace: ' + (item.pace || "000") + '</span></div>' +
           '</div>';
       });
       listEl.innerHTML = html;
