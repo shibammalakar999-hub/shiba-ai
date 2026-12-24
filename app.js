@@ -128,51 +128,31 @@ titleSpan.style.cursor="pointer";
 titleSpan.onclick=()=>{currentId=c.id;save();showChat();document.getElementById("drawer").classList.remove("open");};
 d.appendChild(titleSpan);
 
-const delWrap=document.createElement("span");
-delWrap.style.position="relative";
-delWrap.style.marginLeft="8px";
+const delBtn=document.createElement("button");
+delBtn.textContent="🗑";
+delBtn.style.marginLeft="8px";
+delBtn.style.padding="2px 6px";
+delBtn.style.fontSize="12px";
+delBtn.style.cursor="pointer";
+delBtn.style.background="rgba(255,59,48,0.2)";
+delBtn.style.border="1px solid #ff3b30";
+delBtn.style.borderRadius="4px";
+delBtn.style.color="#fff";
 
-const dotBtn=document.createElement("button");
-dotBtn.textContent="•••";
-dotBtn.style.padding="2px 6px";
-dotBtn.style.fontSize="10px";
-dotBtn.style.borderRadius="50%";
-dotBtn.style.cursor="pointer";
-dotBtn.style.background="rgba(0,180,255,0.2)";
-dotBtn.style.border="1px solid #00e5ff";
-dotBtn.style.color="#fff";
-
-const delOpt=document.createElement("button");
-delOpt.textContent="Delete";
-delOpt.style.display="none";
-delOpt.style.position="absolute";
-delOpt.style.right="0";
-delOpt.style.top="120%";
-delOpt.style.zIndex="99";
-delOpt.style.padding="4px 8px";
-delOpt.style.fontSize="10px";
-delOpt.style.background="#ff3b30";
-delOpt.style.color="#fff";
-delOpt.style.border="none";
-delOpt.style.borderRadius="4px";
-delOpt.style.cursor="pointer";
-
-dotBtn.onclick=(e)=>{
+delBtn.onclick=(e)=>{
 e.stopPropagation();
-const allOpts=document.querySelectorAll('.chat-del-popup');
-allOpts.forEach(o=>{if(o!==delOpt)o.style.display='none';});
-delOpt.style.display=delOpt.style.display==="flex"?"none":"flex";
+if(confirm("Are you sure you want to delete this chat?")){
+chats=chats.filter(ch=>ch.id!==c.id);
+if(currentId===c.id){
+currentId=chats.length>0?chats[0].id:null;
+}
+if(chats.length===0)newChat();
+save();
+showChat();
+}
 };
 
-delOpt.onclick=(e)=>{
-e.stopPropagation();
-};
-
-
-delWrap.appendChild(dotBtn);
-delWrap.appendChild(delOpt);
-d.appendChild(delWrap);
-
+d.appendChild(delBtn);
 d.style.display="flex";
 d.style.alignItems="center";
 d.style.justifyContent="space-between";
