@@ -269,7 +269,7 @@ input.value="";add(text,"me",stamp());add("Note saved, Shibam sir.","ai",stamp()
 if(!key){key=prompt("Paste your Gemini API key:");if(key)localStorage.setItem("shiba_key",key.trim());if(!key)return;}
 if(!current())newChat();
 const c=current();const myTime=stamp();
-input.value="";add(text,"me",myTime);
+input.value="";input.style.height="auto";input.style.overflowY="hidden";add(text,"me",myTime);
 if(c.msgs.length===0)c.title=text.slice(0,40);
 c.msgs.push({role:"user",parts:[{text:text}],time:myTime});save();
 const box=add("Analyzing...","ai");
