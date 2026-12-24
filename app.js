@@ -443,21 +443,26 @@ error="";break;
 }
 if(!plan){box.textContent="3 bar try koreo thik code banate parlam na. Error: "+error;return;}
 box.textContent=plan.summary+"\n\nFiles: "+Object.keys(newTexts).join(", ")+"\nCommit korbo?";
+const btnRow=document.createElement("div");
+btnRow.style.cssText="display:flex;gap:10px;margin-top:10px;";
 const yes=document.createElement("button");yes.textContent="✅ APPLY";
 const no=document.createElement("button");no.textContent="❌ CANCEL";
-[yes,no].forEach(b=>{b.style.cssText="margin:10px 8px 0 0;padding:10px 18px;border-radius:20px;border:1px solid #00e5ff;background:rgba(0,60,90,.7);color:#aef4ff;font-weight:700";box.appendChild(b);});
+[yes,no].forEach(b=>{b.style.cssText="padding:10px 18px;border-radius:20px;border:1px solid #00e5ff;background:rgba(0,60,90,.7);color:#aef4ff;font-weight:700;cursor:pointer;";btnRow.appendChild(b);});
+box.appendChild(btnRow);
 no.onclick=()=>{box.textContent="Cancel kore dilam, kichu bodlay ni.";};
 yes.onclick=async()=>{
 yes.disabled=no.disabled=true;
 try{
 box.textContent="Commit korchi...";
+let lastRes;
 for(const p in newTexts){
-await ghPut(p,newTexts[p],files[p].sha,"Shiba: "+task.slice(0,60));
+lastRes=await ghPut(p,newTexts[p],files[p].sha,"Shiba: "+task.slice(0,60));
 const verify=await ghGet(p);
 if(verify.text!==newTexts[p])throw new Error(p+" verify failed");
 checkCode(p,verify.text);
 }
-box.textContent="✅ Commit hoyeche, Shibam sir! Commit SHA: "+(data.commit&&data.commit.sha?data.commit.sha.slice(0,7):'N/A')+". App ta bondho kore abar kholo.";
+const shaText=lastRes&&lastRes.commit&&lastRes.commit.sha?lastRes.commit.sha.slice(0,7):'N/A';
+box.textContent="✅ Commit hoyeche, Shibam sir! Commit SHA: "+shaText+". App ta bondho kore abar kholo.";
 }catch(e){box.textContent="❌ Commit hoyni! Error: "+e.message;}
 chat.scrollTop=chat.scrollHeight;
 };
@@ -473,7 +478,7 @@ const isCodeCmd=low.startsWith("fix ")||low.startsWith("change ")||low.startsWit
 if(isCodeCmd){
 input.value="";
 add(text,"me",stamp());
-await githubMode(text.replace(/^code:/i,"").trim());
+await githubMode(text.trim());
 return;
 }
 return _origSend();
