@@ -985,7 +985,10 @@ await githubMode(trimmedText);
 return;
 }
 input.value="";
-if(!hasAttachments && (await handleGmailCommand(trimmedText))) return;
+const lText = trimmedText.toLowerCase();
+const isSpecificSearch = lText.includes('mail khujo') || lText.includes('unread mail dekhao') || lText.includes('photo khujo') || lText.includes('search') || lText.includes('show unread') || lText.includes('find mail');
+const hasBlockedWord = lText.includes('photo') || lText.includes('chobi') || lText.includes('gmail') || lText.includes('mail');
+if(!hasAttachments && (!hasBlockedWord || isSpecificSearch) && (await handleGmailCommand(trimmedText))) return;
 input.value=text;
 return _origSend();
 };
