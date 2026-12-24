@@ -324,6 +324,7 @@ sys+="Current date and time in India: "+now+". Use this only when he asks the da
 sys+="MEMORY RECORDS ABOUT SHIBAM, WITH THE TIME EACH WAS LEARNED: "+(memory.length?memory.join(" | "):"Nothing yet.")+" ";
 sys+="BEST MATCHING OLDER MESSAGES, WITH RECORDED TIMES: "+(old||"No matching older messages.")+" ";
 sys+="SAVED NOTES: "+(notes.length?notes.slice(0,20).map(n=>n.text).join(" | "):"No notes.")+" ";
+try{const yt=JSON.parse(localStorage.getItem('shiba_youtube'));if(yt){sys+="CONNECTED YOUTUBE CHANNEL: Title: "+yt.title+", Subscribers: "+yt.subscribers+", Videos: "+yt.videos+". ";}}catch(e){}
 sys+="HOW TO ANALYSE BEFORE ANSWERING, silently: work out what Shibam really means even if his English or Roman Bangla is broken, short, misspelled or in wrong word order. ";
 sys+="If the question is about Shibam or past conversations, use ONLY the memory records and matching older messages above. If records conflict, the newest correction wins. ";
 sys+="ACCURACY: Never invent a fact, date, time, name or number. For past conversations quote the exact recorded date and time; if there is no record, say you have no record instead of guessing. ";
