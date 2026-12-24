@@ -805,6 +805,19 @@ async function handleGmailCommand(text) {
   try { accounts = JSON.parse(localStorage.getItem('shiba_gmail_accounts')) || []; } catch(e) {}
   if (accounts.length === 0) return false;
 
+  const low = text.toLowerCase();
+  const isAccountQuery = low.includes('koyta') || low.includes('how many') || low.includes('accounts') || low.includes('connect');
+  const isMailSearchQuery = low.includes('mail') || low.includes('email') || low.includes('message') || low.includes('inbox');
+
+  if (isAccountQuery && !isMailSearchQuery) {
+    add(text, "me", stamp());
+    const accNames = accounts.map(a => a.email).join(', ');
+    const reply = "Shibam sir, apnar mot igmai " + accounts.length + "ti account connect ache: " + accNames + ".";
+    add(reply, "ai", stamp());
+    chat.scrollTop = chat.scrollHeight;
+    return true;
+  }
+
   add(text, "me", stamp());
   const box = add(
     "Gemini tool bechche...",
@@ -814,7 +827,7 @@ async function handleGmailCommand(text) {
   try {
     const promptUrl = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + key;
     const payload = {
-      systemInstruction: { parts: [{ text: "You are Shiba AI connected to Gmail via tools. Select the correct tool based on user request. Never guess results if tool fails." }] },
+      systemInstruction: { parts: [{ text: "You are Shiba AI. When you receive raw tool data from Gmail, NEVER show raw JSON in chat. Summarize and present it naturally like a human assistant to Shibam sir in a friendly, polite tone." }] },
       contents: [{ role: "user", parts: [{ text: text }] }],
       tools: [{ functionDeclarations: GMAIL_TOOLS }]
     };
@@ -838,6 +851,7 @@ async function handleGmailCommand(text) {
       const toolResult = await executeGmailTool(fc.name, fc.args || {});
       
       const secondPayload = {
+        systemInstruction: { parts: [{ text: "You are Shiba AI. Transform the following raw JSON tool result into a natural, conversational human response for Shibam sir. Do NOT output raw JSON or code blocks. Speak fluently and nicely." }] },
         contents: [
           { role: "user", parts: [{ text: text }] },
           { role: "model", parts: [{ functionCall: fc }] },
@@ -853,7 +867,13 @@ async function handleGmailCommand(text) {
       });
       const data2 = await res2.json();
       const candidate2 = data2.candidates && data2.candidates[0];
-      const finalTxt = candidate2 && candidate2.content && candidate2.content.parts && candidate2.content.parts[0].text ? candidate2.content.parts[0].text : toolResult;
+      let finalTxt = candidate2 && candidate2.content && candidate2.content.parts && candidate2.content.parts[0].text ? candidate2.content.parts[0].text : toolResult;
+      if (typeof finalTxt === 'string' && finalTxt.trim().startsWith('{')) {
+        try {
+          const parsed = JSON.parse(finalTxt);
+          finalTxt = "Mails found: " + JSON.stringify(parsed);
+        } catch(e) {}
+      }
       box.textContent = finalTxt;
     } else if (part.text) {
       box.textContent = part.text;
