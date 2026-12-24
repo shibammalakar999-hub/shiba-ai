@@ -188,7 +188,7 @@ requestAnimationFrame(anim);
 <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;width:100%">
 <div style="background:rgba(0,50,100,0.5);border:1px solid #00e5ff;border-radius:12px;padding:12px;text-align:center;box-shadow:0 0 12px rgba(0,200,255,0.3)">
 <div style="font-family:'Orbitron';font-size:10px;color:#8feaff;letter-spacing:1px">STEPS</div>
-<div id="fitSteps" style="font-family:'Orbitron';font-size:22px;font-weight:800;color:#fff;margin-top:4px;text-shadow:0 0 8px #00e5ff">0</div>
+<div id="fitSteps" style="font-family:'Orbitron';font-size:22px;font-weight:800;color:#fff;margin-top:4px;text-shadow:0 0 8px #00e5ff">0</div><script>if(typeof AndroidSteps!=='undefined'&&AndroidSteps.getSteps){document.getElementById('fitSteps').textContent=AndroidSteps.getSteps();}</script>
 </div>
 <div style="background:rgba(0,50,100,0.5);border:1px solid #00e5ff;border-radius:12px;padding:12px;text-align:center;box-shadow:0 0 12px rgba(0,200,255,0.3)">
 <div style="font-family:'Orbitron';font-size:10px;color:#8feaff;letter-spacing:1px">DISTANCE</div>
