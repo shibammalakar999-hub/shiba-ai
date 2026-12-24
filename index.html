@@ -137,7 +137,7 @@ requestAnimationFrame(anim);
 </div>
 <div id="chat"></div>
 <div id="box">
-<input id="text" placeholder="Message Shiba..." autocomplete="off" onkeydown="if(event.key==='Enter')send()">
+<textarea id="text" placeholder="Message Shiba..." autocomplete="off" rows="1" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();send();}" oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight, 120)+'px'"></textarea>
 <button id="sendBtn" onclick="send()">SEND</button>
 </div>
 </section>
@@ -148,7 +148,7 @@ requestAnimationFrame(anim);
 </div>
 <div id="notesList"></div>
 <div id="box">
-<input id="noteText" placeholder="Write a note..." autocomplete="off" onkeydown="if(event.key==='Enter')addNote()">
+<textarea id="noteText" placeholder="Write a note..." autocomplete="off" rows="1" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();addNote();}" oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight, 120)+'px'"></textarea>
 <button id="sendBtn" onclick="addNote()">SAVE</button>
 </div>
 </section>
