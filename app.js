@@ -349,9 +349,15 @@ input.value="";input.style.height="auto";input.style.overflowY="hidden";input.st
 let partsArr=[];
 if(text.trim()) partsArr.push({text:text.trim()});
 let firstImgSrc=null;
+if(window.shibaWindowBase64Images && window.shibaWindowBase64Images.length > 0){
+window.shibaWindowBase64Images.forEach(img => {
+if(!firstImgSrc) firstImgSrc="data:"+img.mime+";base64,"+img.data;
+partsArr.push({inlineData:{mimeType:img.mime,data:img.data}});
+});
+}
 if(window.attachedFiles && window.attachedFiles.length>0){
 for(const att of window.attachedFiles){
-if(att.type==='image'){
+if(att.type==='image' && (!window.shibaWindowBase64Images || window.shibaWindowBase64Images.length === 0)){
 const base64Data = await new Promise(resolve=>{
 const reader = new FileReader();
 reader.onload = e => resolve(e.target.result.split(',')[1]);
@@ -362,6 +368,7 @@ partsArr.push({inlineData:{mimeType:att.file.type,data:base64Data}});
 }
 }
 window.attachedFiles=[];
+window.shibaWindowBase64Images=[];
 renderPreviews();
 }
 if(partsArr.length===0) return;
@@ -790,7 +797,17 @@ window.attachedFiles = window.attachedFiles || [];
 window.handleGallery = function(e){
   const files = Array.from(e.target.files);
   if(files.length + attachedFiles.length > 10){ alert('Maximum 10 photos select kora jabe, Shibam sir.'); return; }
-  files.forEach(f => attachedFiles.push({file: f, type: 'image'}));
+  files.forEach(f => {
+    attachedFiles.push({file: f, type: 'image'});
+    if(f.type.startsWith('image/')){
+      const reader = new FileReader();
+      reader.onload = function(evt){
+        window.shibaWindowBase64Images = window.shibaWindowBase64Images || [];
+        window.shibaWindowBase64Images.push({mime: f.type, data: evt.target.result.split(',')[1]});
+      };
+      reader.readAsDataURL(f);
+    }
+  });
   renderPreviews();
   e.target.value = '';
 };
