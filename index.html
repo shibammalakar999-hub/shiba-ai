@@ -8,7 +8,7 @@
 <title>Shiba AI</title>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="loader.css?v=13">
-<link rel="stylesheet" href="style.css?v=28">
+<link rel="stylesheet" href="style.css?v=29">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
@@ -363,12 +363,22 @@ window.stopFitness = function(){
     navigator.geolocation.clearWatch(watchId);
     watchId = null;
   }
-  if(fitSeconds > 10 || totalDistKm > 0.01 || fitStepsCount > 5){
+  if(fitSeconds > 0 || totalDistKm > 0 || fitStepsCount > 0){
     try{
       let history = JSON.parse(localStorage.getItem('shiba_fitness_history')) || [];
       let m = Math.floor(fitSeconds / 60);
       let s = fitSeconds % 60;
-      history.unshift({date: new Date().toLocaleString(), time: (m < 10 ? '0' + m : m) + ':' + (s < 10 ? '0' + s : s), distance: totalDistKm.toFixed(2) + ' km', steps: fitStepsCount, calories: Math.round(fitCals) + ' kcal'});
+      let timeStr = (m < 10 ? '0' + m : m) + ':' + (s < 10 ? '0' + s : s);
+      let speedVal = document.getElementById('fitSpeed').textContent;
+      let paceVal = document.getElementById('fitPace').textContent;
+      history.unshift({
+        date: new Date().toLocaleDateString(),
+        timestamp: new Date().toLocaleString(),
+        distance: totalDistKm.toFixed(2) + ' km',
+        time: timeStr,
+        speed: speedVal,
+        pace: paceVal
+      });
       localStorage.setItem('shiba_fitness_history', JSON.stringify(history));
     }catch(e){}
   }
@@ -391,9 +401,9 @@ window.openFitnessHistory = function(){
       let html = '';
       history.forEach(item => {
         html += '<div style="background:rgba(100,0,0,0.4);border:1px solid #ff4444;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:4px">' +
-          '<div style="font-size:11px;color:#ffa8a8">' + item.date + '</div>' +
-          '<div style="display:flex;justify-content:space-between;font-weight:700;font-family:\'Orbitron\';font-size:13px;color:#fff"><span>Steps: ' + item.steps + '</span><span>Dist: ' + item.distance + '</span></div>' +
-          '<div style="display:flex;justify-content:space-between;font-size:12px;color:#ffcccc"><span>Time: ' + item.time + '</span><span>Cal: ' + item.calories + '</span></div>' +
+          '<div style="font-size:11px;color:#ffa8a8">Date: ' + (item.date || item.timestamp) + '</div>' +
+          '<div style="display:flex;justify-content:space-between;font-weight:700;font-family:\'Orbitron\';font-size:13px;color:#fff"><span>Dist: ' + item.distance + '</span><span>Time: ' + item.time + '</span></div>' +
+          '<div style="display:flex;justify-content:space-between;font-size:12px;color:#ffcccc"><span>Speed: ' + (item.speed || '0.0 km/h') + '</span><span>Pace: ' + (item.pace || "0'00\"") + '</span></div>' +
           '</div>';
       });
       listEl.innerHTML = html;
