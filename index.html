@@ -8,7 +8,7 @@
 <title>Shiba AI</title>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="loader.css?v=13">
-<link rel="stylesheet" href="style.css?v=18">
+<link rel="stylesheet" href="style.css?v=19">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
@@ -47,7 +47,67 @@
 <input type="file" id="photoInput" accept="image/*" style="display:none" onchange="setPhoto(event)">
 <h2>SHIBAM</h2>
 <p id="greeting">Good Night, Shibam sir.</p>
-<div class="ai-chip"><div class="chip">AI</div><div><b>AI CORE</b><small>NEURAL LINK ACTIVE</small></div></div>
+<div class="ai-chip" style="flex-direction:column;align-items:stretch;gap:4px"><canvas id="dnaHelixCanvas" style="width:100%;height:68px;display:block;background:rgba(0,10,25,0.4);border-radius:12px;border:1px solid rgba(0,229,255,0.4);box-shadow:inset 0 0 12px rgba(0,200,255,0.3)"></canvas></div><script>
+(function(){
+  var canvas = document.getElementById('dnaHelixCanvas');
+  if(!canvas) return;
+  var ctx = canvas.getContext('2d');
+  var angle = 0;
+  function resize(){
+    canvas.width = canvas.clientWidth || 280;
+    canvas.height = canvas.clientHeight || 68;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+  function draw(){
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    var w = canvas.width, h = canvas.height;
+    var cx = w / 2, cy = h / 2;
+    angle += 0.03;
+    var numPoints = 14;
+    for(var i = 0; i < numPoints; i++){
+      var t = i / numPoints * Math.PI * 4 + angle;
+      var x1 = cx + (i - numPoints/2) * (w / (numPoints + 2));
+      var y1 = cy + Math.sin(t) * 22;
+      var z1 = Math.cos(t);
+      
+      var x2 = x1;
+      var y2 = cy + Math.sin(t + Math.PI) * 22;
+      var z2 = Math.cos(t + Math.PI);
+      
+      // Connecting rung
+      if(z1 > -0.5 || z2 > -0.5){
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.strokeStyle = 'rgba(0, 229, 255, ' + (0.2 + (z1 + z2 + 2) * 0.15) + ')';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+      
+      // Node 1
+      ctx.beginPath();
+      ctx.arc(x1, y1, z1 > 0 ? 3.5 : 2, 0, Math.PI * 2);
+      ctx.fillStyle = z1 > 0 ? '#00ffff' : '#0077aa';
+      ctx.shadowColor = '#00e5ff';
+      ctx.shadowBlur = z1 > 0 ? 8 : 0;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      
+      // Node 2
+      ctx.beginPath();
+      ctx.arc(x2, y2, z2 > 0 ? 3.5 : 2, 0, Math.PI * 2);
+      ctx.fillStyle = z2 > 0 ? '#ff00aa' : '#880055';
+      ctx.shadowColor = '#ff00aa';
+      ctx.shadowBlur = z2 > 0 ? 8 : 0;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+    }
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+})();
+</script>
 </div>
 <div class="holoBox">
 <style>
