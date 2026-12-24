@@ -7,8 +7,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <title>Shiba AI</title>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="loader.css?v=13">
-<link rel="stylesheet" href="style.css?v=37">
+<link rel="stylesheet" href="loader.css?v=14">
+<link rel="stylesheet" href="style.css?v=38">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
@@ -224,7 +224,7 @@ requestAnimationFrame(anim);
 <div style="display:flex;gap:3px">
 <button onclick="renderFitnessStepsGraph()" style="padding:4px 7px;font-size:9px;background:rgba(0,50,100,0.5);border:1px solid #00e5ff;border-radius:4px;color:#aef4ff;cursor:pointer">Steps</button>
 <button onclick="renderFitnessDistanceGraph&&renderFitnessDistanceGraph()" style="padding:4px 7px;font-size:9px;background:rgba(0,50,100,0.5);border:1px solid #00e5ff;border-radius:4px;color:#aef4ff;cursor:pointer">Distance</button>
-<button onclick="renderFitnessCaloriesGraph&&renderFitnessCaloriesGraph()" style="padding:4px 7px;font-size:9px;background:rgba(0,50,100,0.5);border:1px solid #00e5ff;border-radius:4px;color:#aef4ff;cursor:pointer">Calories</button>
+<button onclick="renderFitnessCaloriesGraph()" style="padding:4px 7px;font-size:9px;background:rgba(0,50,100,0.5);border:1px solid #00e5ff;border-radius:4px;color:#aef4ff;cursor:pointer">Calories</button>
 <button onclick="renderFitnessPaceGraph&&renderFitnessPaceGraph()" style="padding:4px 7px;font-size:9px;background:rgba(0,50,100,0.5);border:1px solid #00e5ff;border-radius:4px;color:#aef4ff;cursor:pointer">Pace</button>
 </div>
 </div>
@@ -312,8 +312,8 @@ requestAnimationFrame(anim);
 </div>
 </section>
 <div id="toast"></div>
-<script src="loader.js?v=10"></script>
-<script src="app.js?v=41"></script>
+<script src="loader.js?v=11"></script>
+<script src="app.js?v=42">&#8203;</script>
 <script>
 window.openFitnessPage = function(){
   var p = document.getElementById('fitnessPanel');
@@ -399,7 +399,7 @@ window.stopFitness = function(){
     navigator.geolocation.clearWatch(watchId);
     watchId = null;
   }
-  if(fitSeconds > 0 || totalDistKm > 0 || fitStepsCount > 0){
+  if(fitSeconds > 0 || totalDistKm > 0 || fitStepsCount > 0 || fitCals > 0){
     try{
       let history = JSON.parse(localStorage.getItem('shiba_fitness_history')) || [];
       let m = Math.floor(fitSeconds / 60);
@@ -407,6 +407,7 @@ window.stopFitness = function(){
       let timeStr = (m < 10 ? '0' + m : m) + ':' + (s < 10 ? '0' + s : s);
       let speedVal = document.getElementById('fitSpeed').textContent;
       let paceVal = document.getElementById('fitPace').textContent;
+      let calVal = Math.round(fitCals) + ' kcal';
       history.unshift({
         date: new Date().toLocaleDateString(),
         timestamp: new Date().toLocaleString(),
@@ -414,7 +415,8 @@ window.stopFitness = function(){
         time: timeStr,
         speed: speedVal,
         pace: paceVal,
-        steps: fitStepsCount
+        steps: fitStepsCount,
+        calories: calVal
       });
       localStorage.setItem('shiba_fitness_history', JSON.stringify(history));
     }catch(e){}
@@ -691,6 +693,48 @@ window.renderFitnessDistanceGraph = function(){
     var y = h - 20 - bh;
     ctx.fillStyle = '#00e5ff';
     ctx.shadowColor = '#00e5ff';
+    ctx.shadowBlur = 8;
+    ctx.fillRect(x, y, bw, bh);
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = '#fff';
+    ctx.font = '8px Orbitron';
+    ctx.fillText(d.name, x, h - 8);
+  });
+};
+window.renderFitnessCaloriesGraph = function(){
+  var canvas = document.getElementById('fitGraphCanvas');
+  if(!canvas) return;
+  var ctx = canvas.getContext('2d');
+  var w = canvas.width = canvas.clientWidth || 300;
+  var h = canvas.height = canvas.clientHeight || 120;
+  ctx.clearRect(0, 0, w, h);
+  var history = [];
+  try{ history = JSON.parse(localStorage.getItem('shiba_fitness_history')) || []; }catch(e){}
+  var days = [];
+  for(var i = 6; i >= 0; i--){
+    var d = new Date();
+    d.setDate(d.getDate() - i);
+    var ds = d.toLocaleDateString();
+    var name = d.toLocaleDateString('en', {weekday:'short'});
+    var totalCals = 0;
+    history.forEach(function(item){
+      if(item.date === ds || (item.timestamp && item.timestamp.indexOf(ds) !== -1)){
+        var val = parseFloat(item.calories) || 0;
+        totalCals += val;
+      }
+    });
+    days.push({name: name, cals: totalCals});
+  }
+  var maxCals = 1;
+  days.forEach(function(d){ if(d.cals > maxCals) maxCals = d.cals; });
+  var barWidth = (w - 30) / 7;
+  days.forEach(function(d, idx){
+    var x = 15 + idx * barWidth + barWidth * 0.15;
+    var bw = barWidth * 0.7;
+    var bh = (d.cals / maxCals) * (h - 35);
+    var y = h - 20 - bh;
+    ctx.fillStyle = '#ff9900';
+    ctx.shadowColor = '#ff9900';
     ctx.shadowBlur = 8;
     ctx.fillRect(x, y, bw, bh);
     ctx.shadowBlur = 0;
