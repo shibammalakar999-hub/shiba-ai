@@ -658,6 +658,53 @@ async function executeGmailTool(name, args) {
   let accounts = [];
   try { accounts = JSON.parse(localStorage.getItem('shiba_gmail_accounts')) || []; } catch(e) {}
   if (accounts.length === 0) return "Error: No Gmail account connected.";
+
+  async function gmailFetch(accObj, url, options = {}) {
+    options.headers = options.headers || {};
+    options.headers['Authorization'] = 'Bearer ' + accObj.token;
+    let res = await fetch(url, options);
+    if (res.status === 401) {
+      res = await fetch(url, options);
+    }
+    return res;
+  }
+
+  if (name === "search_emails") {
+    let allResults = [];
+    for (const acc of accounts) {
+      try {
+        let url = 'https://www.googleapis.com/gmail/v1/users/me/messages?maxResults=' + (args.maxResults || 5);
+        if (args.query) url += '&q=' + encodeURIComponent(args.query);
+        const r = await gmailFetch(acc, url);
+        if (!r.ok) {
+          const errText = await r.text();
+          allResults.push({ account: acc.email, error: "Error searching Gmail for " + acc.email + ": Status " + r.status + " - " + errText });
+          continue;
+        }
+        const data = await r.json();
+        if (data.messages) {
+          for (const m of data.messages) {
+            const dr = await gmailFetch(acc, 'https://www.googleapis.com/gmail/v1/users/me/messages/' + m.id + '?format=metadata&metadataHeaders=Subject&metadataHeaders=From&metadataHeaders=Date');
+            if (!dr.ok) continue;
+            const msgData = await dr.json();
+            const headers = msgData.payload.headers || [];
+            allResults.push({
+              account: acc.email,
+              id: m.id,
+              subject: (headers.find(h => h.name === 'Subject') || {}).value || 'No Subject',
+              from: (headers.find(h => h.name === 'From') || {}).value || 'Unknown',
+              date: (headers.find(h => h.name === 'Date') || {}).value || '',
+              snippet: msgData.snippet || ''
+            });
+          }
+        }
+      } catch(err) {
+        allResults.push({ account: acc.email, error: "Error searching Gmail for " + acc.email + ": " + err.message });
+      }
+    }
+    if (allResults.length === 0) return "No emails found across connected accounts.";
+    return JSON.stringify(allResults);
+  }
   const acc = accounts[0];
 
   async function gmailFetch(url, options = {}) {
@@ -670,27 +717,7 @@ async function executeGmailTool(name, args) {
     return res;
   }
 
-  if (name === "search_emails") {
-    let url = 'https://www.googleapis.com/gmail/v1/users/me/messages?maxResults=' + (args.maxResults || 5);
-    if (args.query) url += '&q=' + encodeURIComponent(args.query);
-    const r = await gmailFetch(url);
-    const data = await r.json();
-    if (!data.messages) return "No emails found.";
-    let results = [];
-    for (const m of data.messages) {
-      const dr = await gmailFetch('https://www.googleapis.com/gmail/v1/users/me/messages/' + m.id + '?format=metadata&metadataHeaders=Subject&metadataHeaders=From&metadataHeaders=Date');
-      const msgData = await dr.json();
-      const headers = msgData.payload.headers || [];
-      results.push({
-        id: m.id,
-        subject: (headers.find(h => h.name === 'Subject') || {}).value || 'No Subject',
-        from: (headers.find(h => h.name === 'From') || {}).value || 'Unknown',
-        date: (headers.find(h => h.name === 'Date') || {}).value || '',
-        snippet: msgData.snippet || ''
-      });
-    }
-    return JSON.stringify(results);
-  } else if (name === "read_email") {
+ if (name === "read_email") {
     const r = await gmailFetch('https://www.googleapis.com/gmail/v1/users/me/messages/' + args.messageId);
     const data = await r.json();
     return JSON.stringify(data);
