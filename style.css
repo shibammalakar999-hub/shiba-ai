@@ -42,7 +42,7 @@ button{font-family:'Orbitron';letter-spacing:2px;border:1px solid #00e5ff;border
 .row.ai .msg{background:linear-gradient(135deg,rgba(0,80,160,.45),rgba(0,35,90,.32));border:1px solid rgba(0,210,255,.85);box-shadow:inset 3px 0 0 #00e5ff}
 .row.me .msg{background:linear-gradient(135deg,rgba(0,160,255,.6),rgba(0,85,225,.5));border:1px solid #9feaff}
 #box{display:flex;gap:8px;padding:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom));width:100%;max-width:920px;margin:0 auto;background:rgba(0,35,80,.45);border-top:1px solid rgba(0,200,255,.55)}
-input{flex:1;min-width:0;padding:13px;border-radius:4px;border:1px solid #00cfff;background:rgba(0,20,50,.75);color:#fff;font-size:16px;outline:none;font-family:'Rajdhani';font-weight:600}
+textarea,input{flex:1;min-width:0;padding:12px 13px;border-radius:4px;border:1px solid #00cfff;background:rgba(0,20,50,.75);color:#fff;font-size:16px;outline:none;font-family:'Rajdhani';font-weight:600;resize:none;max-height:120px;overflow-y:auto;line-height:1.4}
 #sendBtn{padding:12px 18px;font-size:13px}
 #drawer{position:fixed;left:0;top:0;bottom:0;width:280px;max-width:82vw;z-index:120;background:rgba(0,18,45,.96);border-right:1px solid #00cfff;transform:translateX(-105%);transition:transform .3s;padding:16px;display:flex;flex-direction:column}
 #drawer.open{transform:translateX(0)}
