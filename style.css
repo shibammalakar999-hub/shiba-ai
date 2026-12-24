@@ -52,7 +52,7 @@ button{font-family:'Orbitron';letter-spacing:2px;border:1px solid #00e5ff;border
 .preview-item span{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff}
 .preview-item .cross{position:absolute;top:-6px;right:-6px;background:#ff3b30;color:#fff;border-radius:50%;width:18px;height:18px;font-size:10px;display:flex;align-items:center;justify-content:center;cursor:pointer;border:none;box-shadow:0 0 6px rgba(0,0,0,0.5)}
 textarea,input{flex:1;min-width:0;padding:12px 13px;border-radius:4px;border:1px solid #00cfff;background:rgba(0,20,50,.75);color:#fff;font-size:16px;outline:none;font-family:'Rajdhani';font-weight:600;resize:none;height:46px;max-height:120px;overflow-y:auto;line-height:1.4}
-#sendBtn{padding:0 22px;height:46px;flex-shrink:0;font-size:13px}
+#sendBtn{padding:0 22px;height:46px;min-height:46px;max-height:46px;flex-shrink:0;font-size:13px}
 #drawer{position:fixed;left:0;top:0;bottom:0;width:280px;max-width:82vw;z-index:120;background:rgba(0,18,45,.96);border-right:1px solid #00cfff;transform:translateX(-105%);transition:transform .3s;padding:16px;display:flex;flex-direction:column}
 #drawer.open{transform:translateX(0)}
 #drawer h2{font-family:'Orbitron';font-size:14px;letter-spacing:3px;color:#8feaff}
