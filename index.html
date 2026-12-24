@@ -335,7 +335,8 @@ window.startFitness = function(){
     document.getElementById('fitTime').textContent = (m < 10 ? '0' + m : m) + ':' + (s < 10 ? '0' + s : s);
     document.getElementById('fitSteps').textContent = fitStepsCount;
     document.getElementById('fitCalorie').textContent = Math.round(fitCals) + ' kcal';
-    document.getElementById('fitSpeed').textContent = '4.2 km/h';
+    var speedKmh = crd.speed !== null && crd.speed !== undefined ? (crd.speed * 3.6).toFixed(1) : '0.0';
+    document.getElementById('fitSpeed').textContent = speedKmh + ' km/h';
     document.getElementById('fitPace').textContent = "5'32\"";
   }, 1000);
 };
