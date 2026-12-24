@@ -459,7 +459,7 @@ send=async function(){
 const input=document.getElementById("text");
 const text=input.value.trim();
 const low=text.toLowerCase();
-const isCodeCmd=low.includes("fix ")||low.includes("change ")||low.includes("add ")||low.includes("update ")||low.includes("create ")||low.includes("banao")||low.includes("soriye dao")||low.includes("thik koro")||/^code:/i.test(text);
+const isCodeCmd=/^code:/i.test(text.trim());
 if(isCodeCmd){
 input.value="";
 add(text,"me",stamp());
