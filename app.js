@@ -468,7 +468,9 @@ const _origSend=send;
 send=async function(){
 const input=document.getElementById("text");
 const text=input.value.trim();
-if(/^code:/i.test(text)){
+const low=text.toLowerCase();
+const isCodeCmd=low.startsWith("fix ")||low.startsWith("change ")||low.startsWith("add ")||low.startsWith("update ")||low.startsWith("create ")||low.startsWith("banao")||low.startsWith("soriye dao")||low.startsWith("thik koro")||/^code:/i.test(text);
+if(isCodeCmd){
 input.value="";
 add(text,"me",stamp());
 await githubMode(text.replace(/^code:/i,"").trim());
