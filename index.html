@@ -621,19 +621,12 @@ updateGmailUI();
 <script>
 (function(){
   var origSend = window.send;
-  window.send = function(){
-    var atts = window.attachedFiles || [];
-    if(atts.length === 0){
-      alert('khali');
-    } else {
-      var info = atts.map(function(a, i){
-        var name = a.file.name || 'Unknown';
-        var size = (a.file.size ? (a.file.size / 1024).toFixed(1) + ' KB' : 'Unknown size');
-        var type = a.file.type || a.type || 'Unknown type';
-        return (i+1) + '. Naam: ' + name + '\nSize: ' + size + '\nType: ' + type;
-      }).join('\n\n');
-      alert(info);
-    }
+  window.send = async function(){
+    var input = document.getElementById('text');
+    if(!input) return;
+    var text = input.value.trim();
+    var hasAtt = window.attachedFiles && window.attachedFiles.length > 0;
+    if(!text && !hasAtt) return;
     if(origSend) origSend();
   };
 })();
