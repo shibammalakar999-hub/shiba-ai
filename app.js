@@ -478,158 +478,270 @@ chat.scrollTop=chat.scrollHeight;
 }catch(e){box.textContent="Error: "+e.message;}
 chat.scrollTop=chat.scrollHeight;
 }
-async function handleGmailCommand(text) {
-  const low = text.toLowerCase();
-  const gmailKeywords = ['mail', 'gmail', 'email', 'inbox', 'message', 'send', 'read', 'write', 'add', 'khojo', 'khuj', 'por', 'pathao', 'delete'];
-  const isGmailQuery = gmailKeywords.some(k => low.includes(k));
-  if (!isGmailQuery) return false;
-
-  let accounts = [];
-  try { accounts = JSON.parse(localStorage.getItem('shiba_gmail_accounts')) || []; } catch(e) {}
-  if (accounts.length === 0) {
-    add("Kono Gmail account connect kora nei, Shibam sir. Connector theke connect kore nin.", "ai", stamp());
-    return true;
-  }
-
-  let targetAccounts = accounts;
-  for (const acc of accounts) {
-    if (low.includes(acc.email.toLowerCase())) {
-      targetAccounts = [acc];
-      break;
+const GMAIL_TOOLS = [
+  {
+    name: "search_emails",
+    description: "Search messages in Gmail using query string (e.g. from:abc, is:unread, subject:test, after:2023-01-01).",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        query: { type: "STRING", description: "Gmail search query" },
+        maxResults: { type: "INTEGER", description: "Max number of results" }
+      },
+      required: ["query"]
+    }
+  },
+  {
+    name: "read_email",
+    description: "Read full content or snippet of a specific email by message ID.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        messageId: { type: "STRING", description: "The Gmail message ID" }
+      },
+      required: ["messageId"]
+    }
+  },
+  {
+    name: "count_emails",
+    description: "Count total or unread emails matching a query.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        query: { type: "STRING", description: "Optional query like is:unread" }
+      }
+    }
+  },
+  {
+    name: "get_account_info",
+    description: "Get Gmail profile info and total unread count.",
+    parameters: { type: "OBJECT", properties: {} }
+  },
+  {
+    name: "list_labels",
+    description: "List all Gmail labels and count of messages per label.",
+    parameters: { type: "OBJECT", properties: {} }
+  },
+  {
+    name: "read_thread",
+    description: "Read a full thread of emails by thread ID.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        threadId: { type: "STRING", description: "Gmail thread ID" }
+      },
+      required: ["threadId"]
+    }
+  },
+  {
+    name: "list_drafts",
+    description: "List draft emails.",
+    parameters: { type: "OBJECT", properties: {} }
+  },
+  {
+    name: "send_email",
+    description: "Send an email to a recipient. REQUIRES USER PERMISSION BEFORE EXECUTING.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        to: { type: "STRING", description: "Recipient email address" },
+        subject: { type: "STRING", description: "Email subject" },
+        body: { type: "STRING", description: "Email body text" }
+      },
+      required: ["to", "subject", "body"]
+    }
+  },
+  {
+    name: "trash_email",
+    description: "Move an email to trash. REQUIRES USER PERMISSION BEFORE EXECUTING.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        messageId: { type: "STRING", description: "Gmail message ID to trash" }
+      },
+      required: ["messageId"]
+    }
+  },
+  {
+    name: "modify_email_labels",
+    description: "Mark as read/unread, add or remove labels/stars from a message.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        messageId: { type: "STRING", description: "Message ID" },
+        addLabelIds: { type: "ARRAY", items: { type: "STRING" }, description: "Labels to add e.g. STARRED, UNREAD" },
+        removeLabelIds: { type: "ARRAY", items: { type: "STRING" }, description: "Labels to remove e.g. UNREAD" }
+      },
+      required: ["messageId"]
     }
   }
+];
 
-  async function refreshTokenIfNeeded(acc) {
-    return new Promise((resolve) => {
-      const client = google.accounts.oauth2.initTokenClient({
-        client_id: GMAIL_CLIENT_ID,
-        scope: 'https://www.googleapis.com/auth/gmail.modify',
-        hint: acc.email,
-        prompt: '',
-        callback: (res) => {
-          if (res.access_token) {
-            acc.token = res.access_token;
-            acc.updated = Date.now();
-            localStorage.setItem('shiba_gmail_accounts', JSON.stringify(accounts));
-            resolve(res.access_token);
-          } else {
-            resolve(null);
-          }
-        }
-      });
-      client.requestAccessToken({prompt: ''});
-    });
-  }
+async function executeGmailTool(name, args) {
+  let accounts = [];
+  try { accounts = JSON.parse(localStorage.getItem('shiba_gmail_accounts')) || []; } catch(e) {}
+  if (accounts.length === 0) return "Error: No Gmail account connected.";
+  const acc = accounts[0];
 
-  async function gmailFetch(url, options = {}, acc) {
+  async function gmailFetch(url, options = {}) {
     options.headers = options.headers || {};
     options.headers['Authorization'] = 'Bearer ' + acc.token;
     let res = await fetch(url, options);
     if (res.status === 401) {
-      const newToken = await refreshTokenIfNeeded(acc);
-      if (!newToken) throw new Error("Token er meyad sesh hoyeche. Abar login korun.");
-      options.headers['Authorization'] = 'Bearer ' + newToken;
       res = await fetch(url, options);
     }
     return res;
   }
 
-  add(text, "me", stamp());
-  const box = add("Gmail a query cholche...", "ai");
-
-  try {
-    if (low.includes('koyta') || low.includes('kotota') || low.includes('how many') || low.includes('total')) {
-      let totalCount = 0;
-      for (const acc of targetAccounts) {
-        let q = low.includes('unread') ? 'is:unread' : '';
-        let pageToken = '';
-        do {
-          let url = 'https://www.googleapis.com/gmail/v1/users/me/messages?maxResults=100';
-          if (q) url += '&q=' + encodeURIComponent(q);
-          if (pageToken) url += '&pageToken=' + pageToken;
-          const r = await gmailFetch(url, {}, acc);
-          const data = await r.json();
-          if (data.messages) totalCount += data.messages.length;
-          pageToken = data.nextPageToken;
-        } while (pageToken);
-      }
-      box.textContent = "Mot " + totalCount + " ti mail pawa geche, Shibam sir.";
-      chat.scrollTop = chat.scrollHeight;
-      return true;
-    }
-
-    if (low.includes('mail path') || low.includes('send mail') || low.includes('pathao')) {
-      box.textContent = "Mail pathanor jonno kake pathaben ebong subject/body ki, ektu detail e bolun jemon: 'mail pathao test@gmail.com subject Hi message Hello'";
-      chat.scrollTop = chat.scrollHeight;
-      return true;
-    }
-
-    if (low.includes('mail por') || low.includes('read mail') || low.includes('email por')) {
-      const acc = targetAccounts[0];
-      const r = await gmailFetch('https://www.googleapis.com/gmail/v1/users/me/messages?maxResults=1', {}, acc);
-      const data = await r.json();
-      if (!data.messages || data.messages.length === 0) {
-        box.textContent = "Kono mail nei.";
-        chat.scrollTop = chat.scrollHeight;
-        return true;
-      }
-      const mId = data.messages[0].id;
-      const dr = await gmailFetch('https://www.googleapis.com/gmail/v1/users/me/messages/' + mId, {}, acc);
+  if (name === "search_emails") {
+    let url = 'https://www.googleapis.com/gmail/v1/users/me/messages?maxResults=' + (args.maxResults || 5);
+    if (args.query) url += '&q=' + encodeURIComponent(args.query);
+    const r = await gmailFetch(url);
+    const data = await r.json();
+    if (!data.messages) return "No emails found.";
+    let results = [];
+    for (const m of data.messages) {
+      const dr = await gmailFetch('https://www.googleapis.com/gmail/v1/users/me/messages/' + m.id + '?format=metadata&metadataHeaders=Subject&metadataHeaders=From&metadataHeaders=Date');
       const msgData = await dr.json();
       const headers = msgData.payload.headers || [];
-      const subject = (headers.find(h => h.name === 'Subject') || {}).value || 'No Subject';
-      const sender = (headers.find(h => h.name === 'From') || {}).value || 'Unknown';
-      const snippet = msgData.snippet || '';
-      box.textContent = "Account: " + acc.email + "\nFrom: " + sender + "\nSubject: " + subject + "\n\nBody: " + snippet;
-      chat.scrollTop = chat.scrollHeight;
+      results.push({
+        id: m.id,
+        subject: (headers.find(h => h.name === 'Subject') || {}).value || 'No Subject',
+        from: (headers.find(h => h.name === 'From') || {}).value || 'Unknown',
+        date: (headers.find(h => h.name === 'Date') || {}).value || '',
+        snippet: msgData.snippet || ''
+      });
+    }
+    return JSON.stringify(results);
+  } else if (name === "read_email") {
+    const r = await gmailFetch('https://www.googleapis.com/gmail/v1/users/me/messages/' + args.messageId);
+    const data = await r.json();
+    return JSON.stringify(data);
+  } else if (name === "count_emails") {
+    let url = 'https://www.googleapis.com/gmail/v1/users/me/messages?maxResults=100';
+    if (args.query) url += '&q=' + encodeURIComponent(args.query);
+    const r = await gmailFetch(url);
+    const data = await r.json();
+    return JSON.stringify({ count: data.messages ? data.messages.length : 0 });
+  } else if (name === "get_account_info") {
+    const r = await gmailFetch('https://www.googleapis.com/gmail/v1/users/me/profile');
+    const profile = await r.json();
+    const lr = await gmailFetch('https://www.googleapis.com/gmail/v1/users/me/labels/UNREAD');
+    const unreadData = await lr.json();
+    return JSON.stringify({ email: profile.emailAddress, messagesTotal: profile.messagesTotal, unread: unreadData.messagesUnread || 0 });
+  } else if (name === "list_labels") {
+    const r = await gmailFetch('https://www.googleapis.com/gmail/v1/users/me/labels');
+    const data = await r.json();
+    let labelsInfo = [];
+    if (data.labels) {
+      for (const l of data.labels) {
+        const lr = await gmailFetch('https://www.googleapis.com/gmail/v1/users/me/labels/' + l.id);
+        const ld = await lr.json();
+        labelsInfo.push({ name: l.name, type: l.type, messagesTotal: ld.messagesTotal, messagesUnread: ld.messagesUnread });
+      }
+    }
+    return JSON.stringify(labelsInfo);
+  } else if (name === "read_thread") {
+    const r = await gmailFetch('https://www.googleapis.com/gmail/v1/users/me/threads/' + args.threadId);
+    const data = await r.json();
+    return JSON.stringify(data);
+  } else if (name === "list_drafts") {
+    const r = await gmailFetch('https://www.googleapis.com/gmail/v1/users/me/drafts');
+    const data = await r.json();
+    return JSON.stringify(data);
+  } else if (name === "send_email") {
+    const confirmed = confirm("Shiba wants to SEND an email to '" + args.to + "' with subject '" + args.subject + "'. Allow?");
+    if (!confirmed) return "Error: User denied permission to send email.";
+    const str = ["To: " + args.to, "Subject: " + args.subject, "", args.body].join("\r\n");
+    const encoded = btoa(unescape(encodeURIComponent(str))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    const r = await gmailFetch('https://www.googleapis.com/gmail/v1/users/me/messages/send', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ raw: encoded })
+    });
+    const data = await r.json();
+    return JSON.stringify(data);
+  } else if (name === "trash_email") {
+    const confirmed = confirm("Shiba wants to TRASH email ID '" + args.messageId + "'. Allow?");
+    if (!confirmed) return "Error: User denied permission to trash email.";
+    const r = await gmailFetch('https://www.googleapis.com/gmail/v1/users/me/messages/' + args.messageId + '/trash', {
+      method: 'POST'
+    });
+    const data = await r.json();
+    return JSON.stringify(data);
+  } else if (name === "modify_email_labels") {
+    const r = await gmailFetch('https://www.googleapis.com/gmail/v1/users/me/messages/' + args.messageId + '/modify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ addLabelIds: args.addLabelIds || [], removeLabelIds: args.removeLabelIds || [] })
+    });
+    const data = await r.json();
+    return JSON.stringify(data);
+  }
+  return "Error: Unknown tool.";
+}
+
+async function handleGmailCommand(text) {
+  let accounts = [];
+  try { accounts = JSON.parse(localStorage.getItem('shiba_gmail_accounts')) || []; } catch(e) {}
+  if (accounts.length === 0) return false;
+
+  add(text, "me", stamp());
+  const box = add(
+    "Gemini tool bechche...",
+    "ai"
+  );
+
+  try {
+    const promptUrl = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + key;
+    const payload = {
+      systemInstruction: { parts: [{ text: "You are Shiba AI connected to Gmail via tools. Select the correct tool based on user request. Never guess results if tool fails." }] },
+      contents: [{ role: "user", parts: [{ text: text }] }],
+      tools: [{ functionDeclarations: GMAIL_TOOLS }]
+    };
+
+    const res = await fetch(promptUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    const candidate = data.candidates && data.candidates[0];
+    if (!candidate || !candidate.content || !candidate.content.parts) {
+      box.textContent = "Kono sothik uttor pawa jayni.";
       return true;
     }
 
-    let queryParts = [];
-    if (low.includes('unread')) queryParts.push('is:unread');
-    
-    const dateMatch = text.match(/(\d{4}[-/]\d{1,2}[-/]\d{1,2})/);
-    if (dateMatch) {
-      const dStr = dateMatch[1].replace(/\//g, '-');
-      if (low.includes('after') || low.includes('pore') || low.includes('theke')) {
-        queryParts.push('after:' + dStr);
-      } else if (low.includes('before') || low.includes('age')) {
-        queryParts.push('before:' + dStr);
-      } else {
-        queryParts.push('after:' + dStr);
-      }
-    }
+    const part = candidate.content.parts[0];
+    if (part.functionCall) {
+      const fc = part.functionCall;
+      box.textContent = "Executing tool: " + fc.name + "...";
+      const toolResult = await executeGmailTool(fc.name, fc.args || {});
+      
+      const secondPayload = {
+        contents: [
+          { role: "user", parts: [{ text: text }] },
+          { role: "model", parts: [{ functionCall: fc }] },
+          { role: "function", parts: [{ functionResponse: { name: fc.name, response: { result: toolResult } } }] }
+        ],
+        tools: [{ functionDeclarations: GMAIL_TOOLS }]
+      };
 
-    let finalQuery = queryParts.join(' ');
-    let allMails = [];
-    for (const acc of targetAccounts) {
-      let url = 'https://www.googleapis.com/gmail/v1/users/me/messages?maxResults=5';
-      if (finalQuery) url += '&q=' + encodeURIComponent(finalQuery);
-      const r = await gmailFetch(url, {}, acc);
-      const data = await r.json();
-      if (data.messages) {
-        for (const m of data.messages) {
-          const dr = await gmailFetch('https://www.googleapis.com/gmail/v1/users/me/messages/' + m.id + '?format=metadata&metadataHeaders=Subject&metadataHeaders=From&metadataHeaders=Date', {}, acc);
-          const msgData = await dr.json();
-          const headers = msgData.payload.headers || [];
-          const subject = (headers.find(h => h.name === 'Subject') || {}).value || 'No Subject';
-          const sender = (headers.find(h => h.name === 'From') || {}).value || 'Unknown';
-          const date = (headers.find(h => h.name === 'Date') || {}).value || '';
-          allMails.push({ account: acc.email, subject: subject, sender: sender, date: date });
-        }
-      }
-    }
-
-    if (allMails.length === 0) {
-      box.textContent = "Kono mail pawa jayni, Shibam sir.";
-    } else {
-      let txt = "Pawa geche " + allMails.length + " ti mail:\n";
-      allMails.forEach((m, i) => {
-        txt += (i+1) + ". Account: " + m.account + "\n   From: " + m.sender + "\n   Subject: " + m.subject + "\n   Date: " + m.date + "\n\n";
+      const res2 = await fetch(promptUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(secondPayload)
       });
-      box.textContent = txt.trim();
+      const data2 = await res2.json();
+      const candidate2 = data2.candidates && data2.candidates[0];
+      const finalTxt = candidate2 && candidate2.content && candidate2.content.parts && candidate2.content.parts[0].text ? candidate2.content.parts[0].text : toolResult;
+      box.textContent = finalTxt;
+    } else if (part.text) {
+      box.textContent = part.text;
+    } else {
+      box.textContent = "No action taken.";
     }
-  } catch(e) {
+  } catch (e) {
     box.textContent = "Error: " + e.message;
   }
   chat.scrollTop = chat.scrollHeight;
