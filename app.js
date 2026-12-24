@@ -358,7 +358,7 @@ reader.onload = e => resolve(e.target.result.split(',')[1]);
 reader.readAsDataURL(att.file);
 });
 if(!firstImgSrc) firstImgSrc="data:"+att.file.type+";base64,"+base64Data;
-partsArr.push({inline_data:{mime_type:att.file.type,data:base64Data}});
+partsArr.push({inlineData:{mimeType:att.file.type,data:base64Data}});
 }
 }
 window.attachedFiles=[];
