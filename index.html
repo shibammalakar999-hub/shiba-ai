@@ -214,13 +214,18 @@ requestAnimationFrame(anim);
 </div>
 </div>
 <div style="background:rgba(0,50,100,0.5);border:1px solid #00e5ff;border-radius:12px;padding:14px;text-align:center;box-shadow:0 0 12px rgba(0,200,255,0.3);width:100%">
-<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-<div style="font-family:'Orbitron';font-size:10px;color:#8feaff;letter-spacing:1px">GRAPH</div>
-<div style="display:flex;gap:4px">
-<button onclick="renderFitnessDailyGraph()" style="padding:3px 6px;font-size:8px;background:rgba(0,229,255,0.3);border:1px solid #00e5ff;border-radius:4px;color:#fff;cursor:pointer">Daily</button>
-<button onclick="renderFitnessWeeklyGraph()" style="padding:3px 6px;font-size:8px;background:rgba(0,50,100,0.5);border:1px solid #00e5ff;border-radius:4px;color:#aef4ff;cursor:pointer">Weekly</button>
-<button onclick="renderFitnessMonthlyGraph()" style="padding:3px 6px;font-size:8px;background:rgba(0,50,100,0.5);border:1px solid #00e5ff;border-radius:4px;color:#aef4ff;cursor:pointer">Monthly</button>
-<button onclick="renderFitnessYearlyGraph()" style="padding:3px 6px;font-size:8px;background:rgba(0,50,100,0.5);border:1px solid #00e5ff;border-radius:4px;color:#aef4ff;cursor:pointer">Yearly</button>
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:4px">
+<div style="display:flex;gap:3px">
+<button onclick="renderFitnessDailyGraph()" style="padding:4px 7px;font-size:9px;background:rgba(0,229,255,0.3);border:1px solid #00e5ff;border-radius:4px;color:#fff;cursor:pointer">Daily</button>
+<button onclick="renderFitnessWeeklyGraph()" style="padding:4px 7px;font-size:9px;background:rgba(0,50,100,0.5);border:1px solid #00e5ff;border-radius:4px;color:#aef4ff;cursor:pointer">Weekly</button>
+<button onclick="renderFitnessMonthlyGraph()" style="padding:4px 7px;font-size:9px;background:rgba(0,50,100,0.5);border:1px solid #00e5ff;border-radius:4px;color:#aef4ff;cursor:pointer">Monthly</button>
+<button onclick="renderFitnessYearlyGraph()" style="padding:4px 7px;font-size:9px;background:rgba(0,50,100,0.5);border:1px solid #00e5ff;border-radius:4px;color:#aef4ff;cursor:pointer">Yearly</button>
+</div>
+<div style="display:flex;gap:3px">
+<button onclick="renderFitnessStepsGraph&&renderFitnessStepsGraph()" style="padding:4px 7px;font-size:9px;background:rgba(0,50,100,0.5);border:1px solid #00e5ff;border-radius:4px;color:#aef4ff;cursor:pointer">Steps</button>
+<button onclick="renderFitnessDistanceGraph&&renderFitnessDistanceGraph()" style="padding:4px 7px;font-size:9px;background:rgba(0,50,100,0.5);border:1px solid #00e5ff;border-radius:4px;color:#aef4ff;cursor:pointer">Distance</button>
+<button onclick="renderFitnessCaloriesGraph&&renderFitnessCaloriesGraph()" style="padding:4px 7px;font-size:9px;background:rgba(0,50,100,0.5);border:1px solid #00e5ff;border-radius:4px;color:#aef4ff;cursor:pointer">Calories</button>
+<button onclick="renderFitnessPaceGraph&&renderFitnessPaceGraph()" style="padding:4px 7px;font-size:9px;background:rgba(0,50,100,0.5);border:1px solid #00e5ff;border-radius:4px;color:#aef4ff;cursor:pointer">Pace</button>
 </div>
 </div>
 <canvas id="fitGraphCanvas" style="width:100%;height:120px;display:block;background:rgba(0,10,25,0.6);border-radius:8px;border:1px solid rgba(0,229,255,0.3)"></canvas>
