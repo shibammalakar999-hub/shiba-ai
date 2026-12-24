@@ -349,28 +349,64 @@ input.value="";input.style.height="auto";input.style.overflowY="hidden";input.st
 let partsArr=[];
 if(text.trim()) partsArr.push({text:text.trim()});
 let firstImgSrc=null;
-if(window.shibaWindowBase64Images && window.shibaWindowBase64Images.length > 0){
-window.shibaWindowBase64Images.forEach(img => {
-if(!firstImgSrc) firstImgSrc="data:"+img.mime+";base64,"+img.data;
-partsArr.push({inlineData:{mimeType:img.mime,data:img.data}});
-});
+
+if(window.attachedFiles && window.attachedFiles.length > 0){
+  for(const att of window.attachedFiles){
+    if(att.type==='image'){
+      const base64Full = await new Promise(resolve => {
+        const reader = new FileReader();
+        reader.onload = e => {
+          const img = new Image();
+          img.onload = function() {
+            const canvas = document.createElement('canvas');
+            let w = img.width, h = img.height;
+            const max = 600;
+            if(w > h && w > max) { h = Math.round(h * max / w); w = max; }
+            else if(h > max) { w = Math.round(w * max / h); h = max; }
+            canvas.width = w; canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', 0.7));
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(att.file);
+      });
+      const mime = 'image/jpeg';
+      const base64Data = base64Full.split(',')[1];
+      if(!firstImgSrc) firstImgSrc = base64Full;
+      partsArr.push({inlineData:{mimeType:mime,data:base64Data}});
+      if(currentId) {
+        try { localStorage.setItem('shiba_chat_file_' + currentId, JSON.stringify({type:'image', data: base64Full, text: 'Photo attached'})); } catch(e){}
+      }
+    } else {
+      const fileText = await new Promise(resolve => {
+        extractTextFromFile(att.file, txt => resolve(txt));
+      });
+      partsArr.push({text: '[File: ' + att.file.name + ']\n' + fileText});
+      if(currentId) {
+        try { localStorage.setItem('shiba_chat_file_' + currentId, JSON.stringify({type:'file', data: fileText, text: '[File: ' + att.file.name + ']\n' + fileText})); } catch(e){}
+      }
+    }
+  }
+  window.attachedFiles = [];
+  window.shibaWindowBase64Images = [];
+  renderPreviews();
+} else if(currentId) {
+  try {
+    const savedAtt = JSON.parse(localStorage.getItem('shiba_chat_file_' + currentId));
+    if(savedAtt) {
+      if(savedAtt.type === 'image') {
+        const parts = savedAtt.data.split(',');
+        partsArr.push({inlineData:{mimeType:'image/jpeg', data: parts[1]}});
+        firstImgSrc = savedAtt.data;
+      } else if(savedAtt.text) {
+        partsArr.push({text: savedAtt.text});
+      }
+    }
+  } catch(e){}
 }
-if(window.attachedFiles && window.attachedFiles.length>0){
-for(const att of window.attachedFiles){
-if(att.type==='image' && (!window.shibaWindowBase64Images || window.shibaWindowBase64Images.length === 0)){
-const base64Data = await new Promise(resolve=>{
-const reader = new FileReader();
-reader.onload = e => resolve(e.target.result.split(',')[1]);
-reader.readAsDataURL(att.file);
-});
-if(!firstImgSrc) firstImgSrc="data:"+att.file.type+";base64,"+base64Data;
-partsArr.push({inlineData:{mimeType:att.file.type,data:base64Data}});
-}
-}
-window.attachedFiles=[];
-window.shibaWindowBase64Images=[];
-renderPreviews();
-}
+
+if(partsArr.length===0) return;
 if(partsArr.length===0) return;
 add(text.trim(),"me",myTime,firstImgSrc);
 if(c.msgs.length===0) c.title=(text.trim()||"Photo attachment").slice(0,40);
@@ -838,6 +874,36 @@ function renderPreviews(){
     c.appendChild(div);
   });
 }
+function compressImage(file, callback) {
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const img = new Image();
+    img.onload = function() {
+      const canvas = document.createElement('canvas');
+      let w = img.width, h = img.height;
+      const max = 600;
+      if(w > h && w > max) { h = Math.round(h * max / w); w = max; }
+      else if(h > max) { w = Math.round(w * max / h); h = max; }
+      canvas.width = w; canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, w, h);
+      callback(canvas.toDataURL('jpeg', 0.7));
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function extractTextFromFile(file, callback) {
+  if(file.type.startsWith('text/') || file.name.endsWith('.txt') || file.name.endsWith('.csv')) {
+    const r = new FileReader();
+    r.onload = e => callback(e.target.result);
+    r.readAsText(file);
+  } else {
+    callback('File attached: ' + file.name);
+  }
+}
+
 const _origSend=send;
 send=async function(){
 const input=document.getElementById("text");
