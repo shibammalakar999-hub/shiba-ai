@@ -337,7 +337,10 @@ window.startFitness = function(){
     document.getElementById('fitCalorie').textContent = Math.round(fitCals) + ' kcal';
     var speedKmh = crd.speed !== null && crd.speed !== undefined ? (crd.speed * 3.6).toFixed(1) : '0.0';
     document.getElementById('fitSpeed').textContent = speedKmh + ' km/h';
-    document.getElementById('fitPace').textContent = "5'32\"";
+    var paceMin = totalDistKm > 0 ? (fitSeconds / 60) / totalDistKm : 0;
+    var pm = Math.floor(paceMin);
+    var ps = Math.floor((paceMin - pm) * 60);
+    document.getElementById('fitPace').textContent = pm + 'm ' + ps + 's';
   }, 1000);
 };
 window.pauseFitness = function(){
