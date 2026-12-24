@@ -179,7 +179,7 @@ requestAnimationFrame(anim);
 <div class="folder" onclick="openConnectors()"><div class="icon">🔗</div><div class="fname">PLUGIN</div><div class="fsub" id="connectorSub">Manage</div></div>
 <div class="folder" onclick="openFitnessPage()"><div class="icon">🏃‍♂️</div><div class="fname">FITNESS</div><div class="fsub" id="fitnessSub">Track</div></div>
 </section>
-<div id="fitnessPanel" style="position:fixed;inset:0;z-index:9500;background:radial-gradient(circle at 50% 8%,#063a6e,#010814 75%);display:none;flex-direction:column;color:#dff8ff">
+<div id="fitnessPanel" style="position:fixed;inset:0;z-index:9500;background:rgba(120,0,0,0.4);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);display:none;flex-direction:column;color:#ffdfdf">
 <div class="chatHead">
 <div class="title">FITNESS TRACKER</div>
 <button onclick="closeFitnessPage()">✕</button>
@@ -218,7 +218,12 @@ requestAnimationFrame(anim);
 <button onclick="pauseFitness()" style="flex:1;padding:14px;background:linear-gradient(180deg,#ffcc00,#cc9900);color:#000;font-weight:800;border-radius:12px;border:none;box-shadow:0 0 16px rgba(255,204,0,0.5)">PAUSE</button>
 <button onclick="stopFitness()" style="flex:1;padding:14px;background:linear-gradient(180deg,#ff3b30,#aa2218);color:#fff;font-weight:800;border-radius:12px;border:none;box-shadow:0 0 16px rgba(255,59,48,0.5)">STOP</button>
 </div>
+<button onclick="openFitnessHistory()" style="width:100%;padding:14px;background:rgba(120,30,30,0.6);border:1px solid #ff4444;border-radius:12px;color:#ffdddd;font-weight:800;cursor:pointer">HISTORY</button>
 <button onclick="closeFitnessPage()" style="width:100%;padding:14px;background:rgba(0,60,90,0.6);border:1px solid #00e5ff;border-radius:12px;color:#aef4ff;font-weight:800;cursor:pointer">BACK</button>
+<div id="fitnessHistoryModal" style="position:fixed;inset:0;background:rgba(40,0,0,0.95);z-index:9600;display:none;flex-direction:column;padding:20px;color:#fff">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px"><h3 style="font-family:'Orbitron';color:#ff6666;margin:0">FITNESS HISTORY</h3><button onclick="closeFitnessHistory()" style="background:none;border:none;color:#fff;font-size:20px;cursor:pointer">✕</button></div>
+<div id="fitnessHistoryList" style="flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px"></div>
+</div>
 </div>
 </div>
 <div id="connectorsModal" style="position:fixed;inset:0;background:rgba(0,10,20,.92);z-index:10000;display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px">
@@ -358,6 +363,15 @@ window.stopFitness = function(){
     navigator.geolocation.clearWatch(watchId);
     watchId = null;
   }
+  if(fitSeconds > 10 || totalDistKm > 0.01 || fitStepsCount > 5){
+    try{
+      let history = JSON.parse(localStorage.getItem('shiba_fitness_history')) || [];
+      let m = Math.floor(fitSeconds / 60);
+      let s = fitSeconds % 60;
+      history.unshift({date: new Date().toLocaleString(), time: (m < 10 ? '0' + m : m) + ':' + (s < 10 ? '0' + s : s), distance: totalDistKm.toFixed(2) + ' km', steps: fitStepsCount, calories: Math.round(fitCals) + ' kcal'});
+      localStorage.setItem('shiba_fitness_history', JSON.stringify(history));
+    }catch(e){}
+  }
   fitSeconds = 0; fitDist = 0; fitStepsCount = 0; fitCals = 0; totalDistKm = 0; lastCoords = null;
   document.getElementById('fitTime').textContent = '00:00';
   document.getElementById('fitDistance').textContent = '0.00 km';
@@ -365,6 +379,30 @@ window.stopFitness = function(){
   document.getElementById('fitCalorie').textContent = '0 kcal';
   document.getElementById('fitSpeed').textContent = '0.0 km/h';
   document.getElementById('fitPace').textContent = "0'00\"";
+};
+window.openFitnessHistory = function(){
+  let listEl = document.getElementById('fitnessHistoryList');
+  if(listEl){
+    let history = [];
+    try{ history = JSON.parse(localStorage.getItem('shiba_fitness_history')) || []; }catch(e){}
+    if(history.length === 0){
+      listEl.innerHTML = '<div style="text-align:center;color:#ffaaaa;margin-top:40px">Ager kono fitness hisab nei, Shibam sir.</div>';
+    } else {
+      let html = '';
+      history.forEach(item => {
+        html += '<div style="background:rgba(100,0,0,0.4);border:1px solid #ff4444;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:4px">' +
+          '<div style="font-size:11px;color:#ffa8a8">' + item.date + '</div>' +
+          '<div style="display:flex;justify-content:space-between;font-weight:700;font-family:\'Orbitron\';font-size:13px;color:#fff"><span>Steps: ' + item.steps + '</span><span>Dist: ' + item.distance + '</span></div>' +
+          '<div style="display:flex;justify-content:space-between;font-size:12px;color:#ffcccc"><span>Time: ' + item.time + '</span><span>Cal: ' + item.calories + '</span></div>' +
+          '</div>';
+      });
+      listEl.innerHTML = html;
+    }
+  }
+  document.getElementById('fitnessHistoryModal').style.display = 'flex';
+};
+window.closeFitnessHistory = function(){
+  document.getElementById('fitnessHistoryModal').style.display = 'none';
 };
 </script>
 <style>
