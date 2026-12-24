@@ -8,7 +8,7 @@
 <title>Shiba AI</title>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="loader.css?v=13">
-<link rel="stylesheet" href="style.css?v=34">
+<link rel="stylesheet" href="style.css?v=35">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
@@ -594,6 +594,96 @@ window.renderFitnessMonthlyGraph = function(){
     ctx.fillStyle = '#fff';
     ctx.font = '6px Orbitron';
     ctx.fillText(m.name, x, h - 8);
+  });
+};
+window.renderFitnessDistanceGraph = function(){
+  var canvas = document.getElementById('fitGraphCanvas');
+  if(!canvas) return;
+  var ctx = canvas.getContext('2d');
+  var w = canvas.width = canvas.clientWidth || 300;
+  var h = canvas.height = canvas.clientHeight || 120;
+  ctx.clearRect(0, 0, w, h);
+  var history = [];
+  try{ history = JSON.parse(localStorage.getItem('shiba_fitness_history')) || []; }catch(e){}
+  var days = [];
+  for(var i = 6; i >= 0; i--){
+    var d = new Date();
+    d.setDate(d.getDate() - i);
+    var ds = d.toLocaleDateString();
+    var name = d.toLocaleDateString('en', {weekday:'short'});
+    var totalDist = 0;
+    history.forEach(function(item){
+      if(item.date === ds || (item.timestamp && item.timestamp.indexOf(ds) !== -1)){
+        var val = parseFloat(item.distance) || 0;
+        totalDist += val;
+      }
+    });
+    days.push({name: name, dist: totalDist});
+  }
+  var maxDist = 1;
+  days.forEach(function(d){ if(d.dist > maxDist) maxDist = d.dist; });
+  var barWidth = (w - 30) / 7;
+  days.forEach(function(d, idx){
+    var x = 15 + idx * barWidth + barWidth * 0.15;
+    var bw = barWidth * 0.7;
+    var bh = (d.dist / maxDist) * (h - 35);
+    var y = h - 20 - bh;
+    ctx.fillStyle = '#00e5ff';
+    ctx.shadowColor = '#00e5ff';
+    ctx.shadowBlur = 8;
+    ctx.fillRect(x, y, bw, bh);
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = '#fff';
+    ctx.font = '8px Orbitron';
+    ctx.fillText(d.name, x, h - 8);
+  });
+};
+window.renderFitnessPaceGraph = function(){
+  var canvas = document.getElementById('fitGraphCanvas');
+  if(!canvas) return;
+  var ctx = canvas.getContext('2d');
+  var w = canvas.width = canvas.clientWidth || 300;
+  var h = canvas.height = canvas.clientHeight || 120;
+  ctx.clearRect(0, 0, w, h);
+  var history = [];
+  try{ history = JSON.parse(localStorage.getItem('shiba_fitness_history')) || []; }catch(e){}
+  var days = [];
+  for(var i = 6; i >= 0; i--){
+    var d = new Date();
+    d.setDate(d.getDate() - i);
+    var ds = d.toLocaleDateString();
+    var name = d.toLocaleDateString('en', {weekday:'short'});
+    var totalPace = 0, count = 0;
+    history.forEach(function(item){
+      if(item.date === ds || (item.timestamp && item.timestamp.indexOf(ds) !== -1)){
+        var paceStr = item.pace || "0'00\"";
+        var parts = paceStr.match(/(\d+)m\s*(\d+)s/);
+        if(parts){
+          var mins = parseInt(parts[1]) + parseInt(parts[2])/60;
+          totalPace += mins;
+          count++;
+        }
+      }
+    });
+    var avgPace = count > 0 ? totalPace / count : 0;
+    days.push({name: name, pace: avgPace});
+  }
+  var maxPace = 1;
+  days.forEach(function(d){ if(d.pace > maxPace) maxPace = d.pace; });
+  var barWidth = (w - 30) / 7;
+  days.forEach(function(d, idx){
+    var x = 15 + idx * barWidth + barWidth * 0.15;
+    var bw = barWidth * 0.7;
+    var bh = (d.pace / maxPace) * (h - 35);
+    var y = h - 20 - bh;
+    ctx.fillStyle = '#ffcc00';
+    ctx.shadowColor = '#ffcc00';
+    ctx.shadowBlur = 8;
+    ctx.fillRect(x, y, bw, bh);
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = '#fff';
+    ctx.font = '8px Orbitron';
+    ctx.fillText(d.name, x, h - 8);
   });
 };
 setTimeout(function(){ renderFitnessDailyGraph(); updateFitImprovement(); }, 500);
