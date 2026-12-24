@@ -313,7 +313,7 @@ requestAnimationFrame(anim);
 </section>
 <div id="toast"></div>
 <script src="loader.js?v=11"></script>
-<script src="app.js?v=42">&#8203;</script>
+<script src="app.js?v=43">&#8203;</script>
 <script>
 window.openFitnessPage = function(){
   var p = document.getElementById('fitnessPanel');
@@ -324,7 +324,7 @@ window.closeFitnessPage = function(){
   if(p) p.style.display = 'none';
 };
 let fitTimer = null, fitSeconds = 0, fitRunning = false, fitDist = 0, fitStepsCount = 0, fitCals = 0;
-let watchId = null, lastCoords = null, totalDistKm = 0, lastAccel = {x:0, y:0, z:0}, lastTimeTracker = null;
+let watchId = null, lastCoords = null, totalDistKm = 0, lastAccel = {x:0, y:0, z:0}, lastTimeTracker = null, lastStepTime = 0;
 function calcDist(lat1, lon1, lat2, lon2){
   var R = 6371;
   var dLat = (lat2 - lat1) * 3.14159 / 180;
@@ -341,8 +341,10 @@ function handleMotion(e){
   var dy = acc.y - lastAccel.y;
   var dz = acc.z - lastAccel.z;
   var delta = Math.sqrt(dx*dx + dy*dy + dz*dz);
-  if(delta > 1.8){
+  var nowTime = Date.now();
+  if(delta > 2.5 && (nowTime - lastStepTime) > 300){
     fitStepsCount++;
+    lastStepTime = nowTime;
     var el = document.getElementById('fitSteps');
     if(el) el.textContent = fitStepsCount;
   }
