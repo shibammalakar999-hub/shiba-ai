@@ -753,7 +753,7 @@ window.toggleAttachMenu = function(e){ e.stopPropagation(); document.getElementB
 document.addEventListener('click', function(){ var m = document.getElementById('attachMenu'); if(m) m.classList.remove('open'); });
 window.selectPhotos = function(){ document.getElementById('galleryInput').click(); };
 window.selectFiles = function(){ document.getElementById('fileInput').click(); };
-let attachedFiles = [];
+window.attachedFiles = window.attachedFiles || [];
 window.handleGallery = function(e){
   const files = Array.from(e.target.files);
   if(files.length + attachedFiles.length > 10){ alert('Maximum 10 photos select kora jabe, Shibam sir.'); return; }
