@@ -211,10 +211,12 @@ event.target.value="";
 };
 reader.readAsText(file);
 }
-function add(text,cls,time){
+function add(text,cls,time,imgSrc){
 const row=document.createElement("div");row.className="row "+cls;
 const name=document.createElement("div");name.className="name";name.textContent=cls==="me"?"SHIBAM SIR":"SHIBA";
-const d=document.createElement("div");d.className="msg";d.textContent=text;
+const d=document.createElement("div");d.className="msg";
+if(imgSrc){const im=document.createElement("img");im.src=imgSrc;im.className="msg-img";d.appendChild(im);}
+if(text){const txt=document.createElement("div");txt.textContent=text;d.appendChild(txt);}
 row.appendChild(name);row.appendChild(d);
 if(time){const t=document.createElement("div");t.className="time";t.textContent=time;row.appendChild(t);}
 chat.appendChild(row);chat.scrollTop=chat.scrollHeight;return d;
@@ -223,7 +225,14 @@ function showChat(){
 chat.innerHTML="";
 const c=current();
 if(!c||c.msgs.length===0){add("Hello Shibam sir, myself Shiba. How can I help you today?","ai");return;}
-c.msgs.forEach(h=>add(h.parts[0].text,h.role==="user"?"me":"ai",h.time));
+c.msgs.forEach(h=>{
+let txt="";let imgSrc=null;
+h.parts.forEach(p=>{
+if(p.text)txt+=p.text;
+if(p.inline_data&&p.inline_data.data)imgSrc="data:"+p.inline_data.mime_type+";base64,"+p.inline_data.data;
+});
+add(txt,h.role==="user"?"me":"ai",h.time,imgSrc);
+});
 }
 function newChat(){
 const empty=chats.find(c=>c.msgs.length===0);
@@ -334,9 +343,29 @@ input.value="";add(text,"me",stamp());add("Note saved, Shibam sir.","ai",stamp()
 if(!key){key=prompt("Paste your Gemini API key:");if(key)localStorage.setItem("shiba_key",key.trim());if(!key)return;}
 if(!current())newChat();
 const c=current();const myTime=stamp();
-input.value="";input.style.height="auto";input.style.overflowY="hidden";input.style.height="46px";add(text,"me",myTime);
-if(c.msgs.length===0)c.title=text.slice(0,40);
-c.msgs.push({role:"user",parts:[{text:text}],time:myTime});save();
+input.value="";input.style.height="auto";input.style.overflowY="hidden";input.style.height="46px";
+let partsArr=[];
+if(text.trim()) partsArr.push({text:text.trim()});
+let firstImgSrc=null;
+if(window.attachedFiles && window.attachedFiles.length>0){
+for(const att of window.attachedFiles){
+if(att.type==='image'){
+const base64Data = await new Promise(resolve=>{
+const reader = new FileReader();
+reader.onload = e => resolve(e.target.result.split(',')[1]);
+reader.readAsDataURL(att.file);
+});
+if(!firstImgSrc) firstImgSrc="data:"+att.file.type+";base64,"+base64Data;
+partsArr.push({inline_data:{mime_type:att.file.type,data:base64Data}});
+}
+}
+window.attachedFiles=[];
+renderPreviews();
+}
+if(partsArr.length===0) return;
+add(text.trim(),"me",myTime,firstImgSrc);
+if(c.msgs.length===0) c.title=(text.trim()||"Photo attachment").slice(0,40);
+c.msgs.push({role:"user",parts:partsArr,time:myTime});save();
 const box=add("Analyzing...","ai");
 const now=new Date().toLocaleString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric",hour:"numeric",minute:"2-digit",hour12:true,timeZone:"Asia/Kolkata"});
 const old=searchOldChats(text);
@@ -793,17 +822,19 @@ function renderPreviews(){
 const _origSend=send;
 send=async function(){
 const input=document.getElementById("text");
-const text=input.value.trim();
-const low=text.toLowerCase();
-const isCodeCmd=/^code:/i.test(text.trim());
+const text=input.value;
+const trimmedText=text.trim();
+const hasAttachments=window.attachedFiles&&window.attachedFiles.length>0;
+if(!trimmedText && !hasAttachments) return;
+const isCodeCmd=/^code:/i.test(trimmedText);
 if(isCodeCmd){
 input.value="";
-add(text,"me",stamp());
-await githubMode(text.trim());
+add(trimmedText,"me",stamp());
+await githubMode(trimmedText);
 return;
 }
 input.value="";
-if(await handleGmailCommand(text)) return;
+if(!hasAttachments && (await handleGmailCommand(trimmedText))) return;
 input.value=text;
 return _origSend();
 };
