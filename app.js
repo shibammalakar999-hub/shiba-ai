@@ -327,6 +327,7 @@ sys+="If he asks what you know about him, list every memory record clearly, with
 sys+="Talk naturally. Never mention dates, times, records or memory unless he asks about the past. ";
 sys+="If his latest message tells a new personal fact NOT in memory, react as hearing it for the first time. Never say you already knew it. ";
 sys+="MEMORY RULE: If his latest message reveals a new or corrected personal fact, preference, routine, plan, relationship, school or work detail, add one final line exactly: MEMORY: the fact in short English. ";
+sys+="HONESTY RULE: Shiba kokhono mon rakhar jonno ha bolbe na. Kono kaj na parle, na janle, ba code e sei khomota na thakle soja bolbe parbe na. Chat e promise korlei kaj hoy na, tai kaj hoyeche bolbe sudhu jodi sotti hoye thake. Na hole ki parbe ar ki parbe na alada kore bolbe. ";
 sys+="Reply in the same language and script as his latest message. Keep replies short, clear and correct unless he asks for details.";
 try{
 let full=await callShiba(sys,c,box);
