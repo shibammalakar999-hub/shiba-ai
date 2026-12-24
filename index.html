@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#01070f">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Shiba AI</title>
@@ -154,7 +154,7 @@ requestAnimationFrame(anim);
 </section>
 <div id="toast"></div>
 <script src="loader.js?v=8"></script>
-<script src="app.js?v=6"></script>
+<script src="app.js?v=7"></script>
 <style>
 #miniCore{position:fixed;left:16px;bottom:92px;width:52px;height:52px;border-radius:50%;z-index:9999;cursor:pointer;background:radial-gradient(circle,#fff 0%,#dffaff 22%,rgba(0,229,255,.9) 48%,rgba(0,120,255,.25) 70%,rgba(0,120,255,0) 78%);box-shadow:0 0 22px #00c8ff,0 0 44px rgba(0,180,255,.6);mix-blend-mode:screen;opacity:0;pointer-events:none;transition:opacity .4s;animation:miniPulse 2.4s ease-in-out infinite}
 #miniCore.show{opacity:1;pointer-events:auto}
@@ -374,6 +374,15 @@ window.saveCrop=function(){
  document.getElementById('calIcon').innerHTML='<span class="cal-icon"><span class="d">'+n.getDate()+'</span><span class="my">'+n.toLocaleString('en',{month:'short'}).toUpperCase()+'<span>'+n.getFullYear()+'</span></span></span>';
 })();
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}
+if(window.visualViewport){
+ window.visualViewport.addEventListener('resize',function(){
+  var h=window.visualViewport.height+'px';
+  var cp=document.getElementById('chatPanel');
+  var np=document.getElementById('notesPanel');
+  if(cp&&cp.classList.contains('open'))cp.style.height=h;
+  if(np&&np.classList.contains('open'))np.style.height=h;
+ });
+}
 </script>
 </body>
 </html>
