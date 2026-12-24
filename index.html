@@ -8,7 +8,7 @@
 <title>Shiba AI</title>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="loader.css?v=14">
-<link rel="stylesheet" href="style.css?v=38">
+<link rel="stylesheet" href="style.css?v=39">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
@@ -357,8 +357,11 @@ window.startFitness = function(){
   if(navigator.geolocation){
     watchId = navigator.geolocation.watchPosition(function(pos){
       var crd = pos.coords;
+      if(crd.accuracy > 20) return;
       if(lastCoords){
         var d = calcDist(lastCoords.latitude, lastCoords.longitude, crd.latitude, crd.longitude);
+        if(d * 1000 < 3) return;
+        if(d > 0.5) return;
         if(!isNaN(d) && d > 0.00001) totalDistKm += d;
       }
       lastCoords = crd;
