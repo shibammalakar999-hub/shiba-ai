@@ -8,7 +8,7 @@
 <title>Shiba AI</title>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="loader.css?v=13">
-<link rel="stylesheet" href="style.css?v=35">
+<link rel="stylesheet" href="style.css?v=36">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
@@ -324,46 +324,64 @@ window.closeFitnessPage = function(){
   if(p) p.style.display = 'none';
 };
 let fitTimer = null, fitSeconds = 0, fitRunning = false, fitDist = 0, fitStepsCount = 0, fitCals = 0;
-let watchId = null, lastCoords = null, totalDistKm = 0;
+let watchId = null, lastCoords = null, totalDistKm = 0, lastAccel = {x:0, y:0, z:0};
 function calcDist(lat1, lon1, lat2, lon2){
   var R = 6371;
-  var dLat = (lat2 - lat1) * Math.PI / 180;
-  var dLon = (lon2 - lon1) * Math.PI / 180;
-  var a = Math.sin(dLat/2) * Math.sin(dLat/2) + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon/2) * Math.sin(dLon/2);
+  var dLat = (lat2 - lat1) * 3.14159 / 180;
+  var dLon = (lon2 - lon1) * 3.14159 / 180;
+  var a = Math.sin(dLat/2) * Math.sin(dLat/2) + Math.cos(lat1 * 3.14159 / 180) * Math.cos(lat2 * 3.14159 / 180) * Math.sin(dLon/2) * Math.sin(dLon/2);
   var c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
   return R * c;
+}
+function handleMotion(e){
+  if(!fitRunning) return;
+  var acc = e.accelerationIncludingGravity;
+  if(!acc) return;
+  var dx = acc.x - lastAccel.x;
+  var dy = acc.y - lastAccel.y;
+  var dz = acc.z - lastAccel.z;
+  var delta = Math.sqrt(dx*dx + dy*dy + dz*dz);
+  if(delta > 1.8){
+    fitStepsCount++;
+    var el = document.getElementById('fitSteps');
+    if(el) el.textContent = fitStepsCount;
+  }
+  lastAccel.x = acc.x; lastAccel.y = acc.y; lastAccel.z = acc.z;
 }
 window.startFitness = function(){
   if(fitRunning) return;
   fitRunning = true;
+  if(window.DeviceMotionEvent){
+    window.addEventListener('devicemotion', handleMotion, true);
+  }
   if(navigator.geolocation){
     watchId = navigator.geolocation.watchPosition(function(pos){
       var crd = pos.coords;
       if(lastCoords){
         var d = calcDist(lastCoords.latitude, lastCoords.longitude, crd.latitude, crd.longitude);
-        if(!isNaN(d) && d > 0.0001) totalDistKm += d;
+        if(!isNaN(d) && d > 0.00001) totalDistKm += d;
       }
       lastCoords = crd;
       var distEl = document.getElementById('fitDistance');
       if(distEl) distEl.textContent = totalDistKm.toFixed(2) + ' km';
+      if(crd.speed !== null && crd.speed !== undefined){
+        var speedEl = document.getElementById('fitSpeed');
+        if(speedEl) speedEl.textContent = (crd.speed * 3.6).toFixed(1) + ' km/h';
+      }
     }, function(err){},
     {enableHighAccuracy: true, maximumAge: 0, timeout: 10000});
   }
   fitTimer = setInterval(function(){
     fitSeconds++;
-    fitStepsCount += 2;
-    fitCals += 0.08;
+    fitCals += 0.05;
     let m = Math.floor(fitSeconds / 60);
     let s = fitSeconds % 60;
     document.getElementById('fitTime').textContent = (m < 10 ? '0' + m : m) + ':' + (s < 10 ? '0' + s : s);
-    document.getElementById('fitSteps').textContent = fitStepsCount;
     document.getElementById('fitCalorie').textContent = Math.round(fitCals) + ' kcal';
-    var speedKmh = crd.speed !== null && crd.speed !== undefined ? (crd.speed * 3.6).toFixed(1) : '0.0';
-    document.getElementById('fitSpeed').textContent = speedKmh + ' km/h';
     var paceMin = totalDistKm > 0 ? (fitSeconds / 60) / totalDistKm : 0;
     var pm = Math.floor(paceMin);
     var ps = Math.floor((paceMin - pm) * 60);
-    document.getElementById('fitPace').textContent = pm + 'm ' + ps + 's';
+    document.getElementById('fitPace').textContent = pm + "'" + (ps < 10 ? '0' + ps : ps) + '"';
   }, 1000);
 };
 window.pauseFitness = function(){
