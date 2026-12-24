@@ -1216,5 +1216,14 @@ updateGmailUI();
   };
 })();
 </script>
+<script>
+if(window.AndroidSteps && typeof AndroidSteps.getSteps === 'function'){
+  window.addEventListener('load', function(){
+    var steps = AndroidSteps.getSteps();
+    var fitStepsEl = document.getElementById('fitSteps');
+    if(fitStepsEl) fitStepsEl.textContent = steps;
+  });
+}
+</script>
 </body>
 </html>
