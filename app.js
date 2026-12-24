@@ -118,8 +118,70 @@ const list=document.getElementById("chatList");if(!list)return;list.innerHTML=""
 chats.forEach(c=>{
 const d=document.createElement("div");
 d.className="chatItem"+(c.id===currentId?" active":"");
-d.textContent=c.title||"New chat";
-d.onclick=()=>{currentId=c.id;save();showChat();document.getElementById("drawer").classList.remove("open");};
+
+const titleSpan=document.createElement("span");
+titleSpan.textContent=c.title||"New chat";
+titleSpan.style.flex="1";
+titleSpan.style.overflow="hidden";
+titleSpan.style.textOverflow="ellipsis";
+titleSpan.style.cursor="pointer";
+titleSpan.onclick=()=>{currentId=c.id;save();showChat();document.getElementById("drawer").classList.remove("open");};
+d.appendChild(titleSpan);
+
+const delWrap=document.createElement("span");
+delWrap.style.position="relative";
+delWrap.style.marginLeft="8px";
+
+const dotBtn=document.createElement("button");
+dotBtn.textContent="•••";
+dotBtn.style.padding="2px 6px";
+dotBtn.style.fontSize="10px";
+dotBtn.style.borderRadius="50%";
+dotBtn.style.cursor="pointer";
+dotBtn.style.background="rgba(0,180,255,0.2)";
+dotBtn.style.border="1px solid #00e5ff";
+dotBtn.style.color="#fff";
+
+const delOpt=document.createElement("button");
+ddelOptText=document.createTextNode("Delete");
+delOpt.appendChild(ddelOptText);
+delOpt.style.display="none";
+delOpt.style.position="absolute";
+delOpt.style.right="0";
+delOpt.style.top="120%";
+delOpt.style.zIndex="99";
+delOpt.style.padding="4px 8px";
+delOpt.style.fontSize="10px";
+delOpt.style.background="#ff3b30";
+delOpt.style.color="#fff";
+delOpt.style.border="none";
+delOpt.style.borderRadius="4px";
+delOpt.style.cursor="pointer";
+
+dotBtn.onclick=(e)=>{
+e.stopPropagation();
+delOpt.style.display=delOpt.style.display==="block"?"none":"block";
+};
+
+delOpt.onclick=(e)=>{
+e.stopPropagation();
+chats=chats.filter(item=>item.id!==c.id);
+if(currentId===c.id){
+currentId=chats.length>0?chats[0].id:null;
+if(chats.length===0)newChat();else showChat();
+}
+save();
+toast("Chat deleted from history, info kept in memory.");
+};
+
+delWrap.appendChild(dotBtn);
+delWrap.appendChild(delOpt);
+d.appendChild(delWrap);
+
+d.style.display="flex";
+d.style.alignItems="center";
+d.style.justifyContent="space-between";
+
 list.appendChild(d);
 });
 }
