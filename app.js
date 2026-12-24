@@ -94,6 +94,7 @@ let key=localStorage.getItem("shiba_key");
 if(!key){key=prompt("Paste your Gemini API key:");if(key)localStorage.setItem("shiba_key",key.trim());}
 let memory=JSON.parse(localStorage.getItem("shiba_memory")||"[]");
 let chats=JSON.parse(localStorage.getItem("shiba_chats")||"[]");
+let archive=JSON.parse(localStorage.getItem("shiba_archive")||"[]");
 let notes=JSON.parse(localStorage.getItem("shiba_notes")||"[]");
 let currentId=localStorage.getItem("shiba_current")||null;
 chats=chats.filter(c=>c.msgs&&c.msgs.length>0);
@@ -106,6 +107,7 @@ function setText(id,text){const el=document.getElementById(id);if(el)el.textCont
 function save(){
 localStorage.setItem("shiba_memory",JSON.stringify(memory.slice(-100)));
 localStorage.setItem("shiba_chats",JSON.stringify(chats.slice(0,50)));
+localStorage.setItem("shiba_archive",JSON.stringify(archive.slice(0,100)));
 localStorage.setItem("shiba_notes",JSON.stringify(notes.slice(0,200)));
 localStorage.setItem("shiba_current",currentId||"");
 setText("memcount",memory.length);
@@ -142,6 +144,8 @@ delBtn.style.color="#fff";
 delBtn.onclick=(e)=>{
 e.stopPropagation();
 if(confirm("Are you sure you want to delete this chat?")){
+const chatToDelete=chats.find(ch=>ch.id===c.id);
+if(chatToDelete){archive.unshift(chatToDelete);}
 chats=chats.filter(ch=>ch.id!==c.id);
 if(currentId===c.id){
 currentId=chats.length>0?chats[0].id:null;
@@ -242,7 +246,8 @@ let words=question.toLowerCase().replace(/[^a-z0-9 ]/g," ").split(" ").filter(w=
 words.forEach(w=>{if(syn[w])words=words.concat(syn[w]);});
 if(words.length===0)return "";
 const scored=[];
-chats.forEach(c=>{
+const allSearchableChats=[...chats,...archive];
+allSearchableChats.forEach(c=>{
 c.msgs.forEach((h,i)=>{
 if(c.id===currentId&&i===c.msgs.length-1)return;
 const t=h.parts[0].text;const low=t.toLowerCase();
