@@ -474,7 +474,7 @@ send=async function(){
 const input=document.getElementById("text");
 const text=input.value.trim();
 const low=text.toLowerCase();
-const isCodeCmd=low.startsWith("fix ")||low.startsWith("change ")||low.startsWith("add ")||low.startsWith("update ")||low.startsWith("create ")||low.startsWith("banao")||low.startsWith("soriye dao")||low.startsWith("thik koro")||/^code:/i.test(text);
+const isCodeCmd=low.includes("fix ")||low.includes("change ")||low.includes("add ")||low.includes("update ")||low.includes("create ")||low.includes("banao")||low.includes("soriye dao")||low.includes("thik koro")||/^code:/i.test(text);
 if(isCodeCmd){
 input.value="";
 add(text,"me",stamp());
