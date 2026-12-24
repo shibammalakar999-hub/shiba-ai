@@ -271,12 +271,27 @@ return scored.slice(0,6).map(s=>s.line).join("\n");
 }
 function cleanContents(c){
 const out=[];
-c.msgs.slice(-10).forEach(h=>{
-const t=(h.parts[0].text||"").trim();
-if(!t||t.startsWith("Error:"))return;
-if(out.length===0&&h.role==="model")return;
-if(out.length&&out[out.length-1].role===h.role)out[out.length-1].parts[0].text+="\n"+t;
-else out.push({role:h.role,parts:[{text:t}]});
+c.msgs.slice(-15).forEach(h=>{
+let partsCopy=[];
+let hasText=false;
+if(h.parts){
+h.parts.forEach(p=>{
+if(p.text){
+let t=p.text.trim();
+if(t && !t.startsWith("Error:")){
+partsCopy.push({text:t});
+hasText=true;
+}
+} else if(p.inlineData || p.inline_data){
+let id = p.inlineData || p.inline_data;
+partsCopy.push({inlineData:{mimeType: id.mimeType || id.mime_type, data: id.data}});
+hasText=true;
+}
+});
+}
+if(hasText && partsCopy.length>0){
+out.push({role:h.role==="user"?"user":"model",parts:partsCopy});
+}
 });
 while(out.length&&out[0].role==="model")out.shift();
 return out;
