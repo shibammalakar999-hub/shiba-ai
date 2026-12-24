@@ -394,5 +394,35 @@ if(window.visualViewport){
  });
 }
 </script>
+<script src="https://accounts.google.com/gsi/client"></script>
+<script>
+const YT_CLIENT_ID = '398475822601-da0k684ct72g37ujsnn2shpq5689benh.apps.googleusercontent.com';
+let ytToken = null;
+
+const ytBtn = document.createElement('button');
+ytBtn.textContent = '▶ Connect YouTube';
+ytBtn.style.cssText = 'position:fixed;right:16px;bottom:86px;z-index:9999;background:#ff0000;color:#fff;border:none;padding:12px 18px;border-radius:999px;font-weight:bold;cursor:pointer';
+document.body.appendChild(ytBtn);
+
+ytBtn.onclick = () => {
+  const client = google.accounts.oauth2.initTokenClient({
+    client_id: YT_CLIENT_ID,
+    scope: 'https://www.googleapis.com/auth/youtube.readonly',
+    callback: async (res) => {
+      if (!res.access_token) { alert('YouTube connect hoyni'); return; }
+      ytToken = res.access_token;
+      const r = await fetch('https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics&mine=true', {
+        headers: { Authorization: 'Bearer ' + ytToken }
+      });
+      const data = await r.json();
+      const ch = data.items && data.items[0];
+      if (!ch) { alert('Channel pawa jayni'); return; }
+      ytBtn.textContent = '▶ ' + ch.snippet.title;
+      alert(ch.snippet.title + '\nSubscribers: ' + ch.statistics.subscriberCount + '\nVideos: ' + ch.statistics.videoCount);
+    }
+  });
+  client.requestAccessToken();
+};
+</script>
 </body>
 </html>
