@@ -274,10 +274,22 @@ return out;
 }
 if(chats.length===0)newChat();else{if(!current())currentId=chats[0].id;save();showChat();}
 async function callShiba(sys,c,box){
+const models=["gemini-3.5-flash-lite","gemini-1.5-flash-8b"];
+let lastErr=null;
+for(const m of models){
+for(let attempt=1;attempt<=3;attempt++){
+try{
 const payload={systemInstruction:{parts:[{text:sys}]},contents:cleanContents(c)};
-const url="https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:streamGenerateContent?alt=sse&key="+key;
+const url="https://generativelanguage.googleapis.com/v1beta/models/"+m+":streamGenerateContent?alt=sse&key="+key;
 const res=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
-if(!res.ok)throw new Error("API "+res.status+": "+(await res.text()).slice(0,220));
+if(!res.ok){
+const errTxt=await res.text();
+if((res.status===503||res.status===429)&&attempt<3){
+await new Promise(r=>setTimeout(r,1500*attempt));
+continue;
+}
+throw new Error("API "+res.status+": "+errTxt.slice(0,220));
+}
 const reader=res.body.getReader();const decoder=new TextDecoder();
 let buffer="",full="";
 while(true){
@@ -296,6 +308,17 @@ if(t){full+=t;box.textContent=full.split("MEMORY:")[0].trim();chat.scrollTop=cha
 }
 }
 return full;
+}catch(e){
+lastErr=e;
+if((e.message.includes("503")||e.message.includes("429"))&&attempt<3){
+await new Promise(r=>setTimeout(r,1500*attempt));
+continue;
+}
+break;
+}
+}
+}
+throw new Error("Ekhon server busy ache, ektu pore abar bolo.");
 }
 async function send(){
 const input=document.getElementById("text");
